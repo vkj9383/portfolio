@@ -1,0 +1,475 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>JuteOps ERP Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: fixed left rail of modules, sticky top bar with unit switcher, one working screen at a time. Accent is a jute-stalk green; amber and red are reserved for status. */
+:root{
+  --bg:#f2f4f1; --surface:#ffffff; --surface2:#f7f9f6; --ink:#1a231e; --muted:#5b6a62; --line:#dce2dd;
+  --accent:#2a6b47; --accent-ink:#ffffff; --accent-soft:#e0eee5;
+  --blue:#3b6ea5; --good:#2e7d4f; --warn:#a96b0f; --crit:#b13a2a;
+  --good-soft:#e2f1e7; --warn-soft:#f8ecd3; --crit-soft:#f7dfda;
+  --display:'Space Grotesk','Segoe UI',system-ui,sans-serif; --body:'Inter','Segoe UI',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1511; --surface:#171f1a; --surface2:#1c2620; --ink:#e6ece8; --muted:#94a39a; --line:#29342d;
+  --accent:#6cc48f; --accent-ink:#0d1a12; --accent-soft:#1e3326;
+  --blue:#7fa9d8; --good:#6cc48f; --warn:#e0a94d; --crit:#ee8a78;
+  --good-soft:#1c3324; --warn-soft:#3a2e15; --crit-soft:#3b1f1a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1511; --surface:#171f1a; --surface2:#1c2620; --ink:#e6ece8; --muted:#94a39a; --line:#29342d;
+  --accent:#6cc48f; --accent-ink:#0d1a12; --accent-soft:#1e3326;
+  --blue:#7fa9d8; --good:#6cc48f; --warn:#e0a94d; --crit:#ee8a78;
+  --good-soft:#1c3324; --warn-soft:#3a2e15; --crit-soft:#3b1f1a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.5}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+button,select,input{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
+.rail{background:var(--surface);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;align-self:start;height:100vh;overflow:auto}
+.brand{font-family:var(--display);font-weight:700;font-size:18px;padding:0 10px 4px}
+.brand small{display:block;font:500 11px var(--body);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.grp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:16px 10px 4px}
+.nav{display:block;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:7px 10px;cursor:pointer;color:var(--ink)}
+.nav:hover{background:var(--surface2)}
+.nav.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+main{min-width:0;padding-left:max(0px,env(safe-area-inset-left,0px))}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 24px}
+.top .sp{flex:1}
+.sel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.chip{font-size:12px;border:1px dashed var(--warn);color:var(--warn);border-radius:999px;padding:2px 10px}
+.ghost{background:none;border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+.wrap{padding:22px 24px 48px;max-width:1280px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.head h1{font-size:24px}
+.head p{margin:2px 0 0;color:var(--muted)}
+.grid{display:grid;gap:14px}
+.k6{grid-template-columns:repeat(auto-fit,minmax(168px,1fr))}
+.c2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.card h3{font-size:15px;margin-bottom:10px}
+.card .sub{color:var(--muted);font-size:12px;margin:-6px 0 10px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font:600 24px var(--display);margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:12px;color:var(--muted)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;font-weight:600;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--surface2)}
+td.n,th.n{text-align:right}
+.pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:999px;font-weight:500}
+.p-good{background:var(--good-soft);color:var(--good)}
+.p-warn{background:var(--warn-soft);color:var(--warn)}
+.p-crit{background:var(--crit-soft);color:var(--crit)}
+.p-n{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;cursor:pointer;color:var(--muted);white-space:nowrap}
+.tab.on{color:var(--accent);border-color:var(--accent);font-weight:600}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.form input,.form select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 9px;color:var(--ink)}
+.calc{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.calc b{display:block;font:600 18px var(--display)}
+.calc span{font-size:12px;color:var(--muted)}
+.bar{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;min-width:90px;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--accent)}
+.bar.w i{background:var(--warn)} .bar.c i{background:var(--crit)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.stage{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--surface)}
+.stage b{font:600 13px var(--display)}
+.stage div{font-size:12px;color:var(--muted)}
+.stage.hot{border-color:var(--warn);background:var(--warn-soft)}
+.alert{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.alert:last-child{border-bottom:0}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none}
+.d-crit{background:var(--crit)} .d-warn{background:var(--warn)} .d-good{background:var(--good)}
+svg.ch{width:100%;height:auto;display:block}
+svg.ch text{fill:var(--muted);font:11px var(--body)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
+.toast{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:20}
+.note{font-size:12px;color:var(--muted)}
+.ucards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px;margin:8px 0 12px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;text-align:right}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;height:auto;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:2px;padding:8px max(12px,env(safe-area-inset-left,0px));border-right:0;border-bottom:1px solid var(--line)}
+  .rail .brand,.rail .grp{display:none}
+  .nav{width:auto;white-space:nowrap}
+  .top,.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+
+<div class="app">
+  <nav class="rail" id="rail" aria-label="Modules"></nav>
+  <main>
+    <div class="top">
+      <label class="row" style="gap:6px"><span class="note">Viewing</span>
+        <select class="sel" id="unitSel" aria-label="Unit"></select></label>
+      <span class="chip">Sample data, nothing is saved</span>
+      <span class="sp"></span>
+      <span class="note" id="today"></span>
+      <button class="ghost" id="themeBtn" type="button">Theme</button>
+    </div>
+    <div class="wrap" id="view"></div>
+  </main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s);
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+const num=(n,d=0)=>Number(n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const lk=n=>Math.abs(n)>=100?'₹'+num(n/100,2)+' Cr':'₹'+num(n,1)+' L';
+const pill=(t,k)=>'<span class="pill p-'+k+'">'+t+'</span>';
+
+/* ---------- sample data ---------- */
+const UNITS=[
+ {id:1,name:'Howrah',w:1040,looms:320,out:96,eff:84,waste:5.4,cash:214,recv:702,pay:388,stock:21400,cc:900},
+ {id:2,name:'Bhadreswar',w:985,looms:288,out:88,eff:82,waste:5.9,cash:168,recv:611,pay:352,stock:18800,cc:760},
+ {id:3,name:'Barrackpore',w:1012,looms:304,out:92,eff:86,waste:5.1,cash:241,recv:655,pay:340,stock:19900,cc:820},
+ {id:4,name:'Budge Budge',w:968,looms:276,out:81,eff:79,waste:6.3,cash:36,recv:590,pay:520,stock:14300,cc:700},
+ {id:5,name:'Titagarh',w:1075,looms:336,out:99,eff:85,waste:5.3,cash:197,recv:748,pay:401,stock:22600,cc:950},
+ {id:6,name:'Serampore',w:1003,looms:296,out:76,eff:74,waste:7.8,cash:122,recv:530,pay:365,stock:17100,cc:680},
+ {id:7,name:'Shyamnagar',w:954,looms:272,out:84,eff:83,waste:5.7,cash:158,recv:566,pay:330,stock:16400,cc:640},
+ {id:8,name:'Kankinara',w:1021,looms:308,out:90,eff:81,waste:6.0,cash:175,recv:628,pay:372,stock:19300,cc:780}];
+const uname=id=>'Unit '+id+' · '+UNITS[id-1].name;
+const VENDORS=[
+ {id:'V-1042',n:'Mondal Jute Agency',t:'Agent',u:1,s:88,acc:94,m:17.2,sh:0.8,o:42.5,st:'Active'},
+ {id:'V-1057',n:'Bhowmik Mandi Traders',t:'Mandi trader',u:1,s:81,acc:90,m:18.9,sh:1.4,o:28.1,st:'Active'},
+ {id:'V-1103',n:'Pal Jute Depot',t:'Mandi trader',u:2,s:76,acc:86,m:19.8,sh:1.9,o:35.0,st:'Active'},
+ {id:'V-1118',n:'Saha Baling Works',t:'Baler',u:3,s:91,acc:96,m:16.8,sh:0.5,o:19.4,st:'Active'},
+ {id:'V-1160',n:'Roy Brothers',t:'Agent',u:4,s:64,acc:78,m:21.3,sh:2.8,o:61.2,st:'Watch-list'},
+ {id:'V-1171',n:'Ghosh Fibre Supply',t:'Agent',u:5,s:85,acc:92,m:17.9,sh:1.0,o:33.7,st:'Active'},
+ {id:'V-1204',n:'Dey Agro Jute',t:'Mandi trader',u:6,s:72,acc:83,m:20.1,sh:2.2,o:24.8,st:'Active'},
+ {id:'V-1236',n:'Sen & Sons Balers',t:'Baler',u:7,s:89,acc:95,m:17.0,sh:0.7,o:17.6,st:'Active'},
+ {id:'V-1288',n:'Biswas Oil & Chemicals',t:'Oil & chem',u:8,s:83,acc:99,m:0,sh:0.3,o:8.9,st:'Active'},
+ {id:'V-1301',n:'Chatterjee Spares',t:'Spares',u:2,s:79,acc:97,m:0,sh:0.0,o:6.2,st:'Active'}];
+const POS=[
+ {id:'PO-2611-0412',u:1,v:'Mondal Jute Agency',g:'TD4',q:1200,r:6150,st:'Approved'},
+ {id:'PO-2611-0413',u:1,v:'Bhowmik Mandi Traders',g:'TD5',q:800,r:5820,st:'Pending approval'},
+ {id:'PO-2611-0419',u:2,v:'Pal Jute Depot',g:'W5',q:1500,r:5340,st:'Part received'},
+ {id:'PO-2611-0422',u:3,v:'Saha Baling Works',g:'TD3',q:900,r:6480,st:'Approved'},
+ {id:'PO-2611-0427',u:4,v:'Roy Brothers',g:'TD5',q:2000,r:5790,st:'Pending approval'},
+ {id:'PO-2611-0431',u:5,v:'Ghosh Fibre Supply',g:'TD4',q:1600,r:6120,st:'Draft'},
+ {id:'PO-2611-0436',u:6,v:'Dey Agro Jute',g:'W5',q:1100,r:5310,st:'Approved'},
+ {id:'PO-2611-0440',u:7,v:'Sen & Sons Balers',g:'TD3',q:700,r:6510,st:'Received'},
+ {id:'PO-2611-0447',u:8,v:'Biswas Oil & Chemicals',g:'Batching oil',q:60,r:9800,st:'Approved'}];
+const LOTS=[
+ {l:'L-5521',u:1,g:'TD4',v:'Mondal Jute Agency',q:2400,a:21,loc:'Godown A-3',sh:1.1},
+ {l:'L-5530',u:1,g:'TD5',v:'Bhowmik Mandi Traders',q:1800,a:34,loc:'Godown B-1',sh:1.9},
+ {l:'L-5498',u:2,g:'W5',v:'Pal Jute Depot',q:3100,a:48,loc:'Godown 2',sh:2.6},
+ {l:'L-5544',u:3,g:'TD3',v:'Saha Baling Works',q:1500,a:12,loc:'Stack C',sh:0.6},
+ {l:'L-5502',u:4,g:'TD5',v:'Roy Brothers',q:2700,a:57,loc:'Godown 1',sh:3.4},
+ {l:'L-5561',u:5,g:'TD4',v:'Ghosh Fibre Supply',q:3300,a:18,loc:'Stack D',sh:0.9},
+ {l:'L-5517',u:6,g:'W5',v:'Dey Agro Jute',q:2200,a:41,loc:'Godown 3',sh:2.2},
+ {l:'L-5570',u:7,g:'TD3',v:'Sen & Sons Balers',q:1900,a:9,loc:'Godown 1',sh:0.4},
+ {l:'L-5538',u:8,g:'TD4',v:'Mondal Jute Agency',q:2600,a:27,loc:'Stack B',sh:1.3},
+ {l:'L-5551',u:3,g:'W5',v:'Pal Jute Depot',q:1700,a:30,loc:'Stack A',sh:1.7}];
+const FG=[
+ {p:'Hessian 40 in, 10 oz',u:1,q:186,unit:'t',bales:742},
+ {p:'Sacking B-twill',u:3,q:241,unit:'t',bales:0},
+ {p:'Jute yarn 2-ply',u:2,q:74,unit:'t',bales:0},
+ {p:'Hessian 40 in, 10 oz',u:5,q:203,unit:'t',bales:812},
+ {p:'Carpet backing cloth',u:7,q:58,unit:'t',bales:0},
+ {p:'Sacking B-twill',u:4,q:119,unit:'t',bales:0},
+ {p:'Hessian 40 in, 10 oz',u:8,q:162,unit:'t',bales:648}];
+const CUST=[
+ {n:'State Food Procurement Agency',t:'Government',lim:900,out:610},
+ {n:'Eastern Packaging Co.',t:'Domestic',lim:350,out:212},
+ {n:'Gulf Jute Imports LLC',t:'Export',lim:500,out:140},
+ {n:'Anand Bagging Works',t:'Domestic',lim:220,out:208},
+ {n:'Coastal Rice Millers Assn.',t:'Domestic',lim:300,out:96}];
+const ORDERS=[
+ {id:'SO-7731',c:'State Food Procurement Agency',t:'Government',u:1,p:'Sacking B-twill',q:420,v:384,d:'12 Dec',st:'In production'},
+ {id:'SO-7735',c:'Eastern Packaging Co.',t:'Domestic',u:3,p:'Hessian 40 in',q:160,v:152,d:'09 Dec',st:'Ready to dispatch'},
+ {id:'SO-7738',c:'Gulf Jute Imports LLC',t:'Export',u:5,p:'Hessian 40 in',q:300,v:292,d:'20 Dec',st:'In production'},
+ {id:'SO-7742',c:'Anand Bagging Works',t:'Domestic',u:4,p:'Sacking B-twill',q:120,v:118,d:'07 Dec',st:'Credit hold'},
+ {id:'SO-7746',c:'State Food Procurement Agency',t:'Government',u:6,p:'Sacking B-twill',q:500,v:455,d:'18 Dec',st:'Confirmed'},
+ {id:'SO-7749',c:'Coastal Rice Millers Assn.',t:'Domestic',u:8,p:'Jute yarn 2-ply',q:60,v:66,d:'15 Dec',st:'Confirmed'},
+ {id:'SO-7752',c:'Gulf Jute Imports LLC',t:'Export',u:2,p:'Carpet backing cloth',q:80,v:97,d:'28 Dec',st:'Quoted'}];
+const APPROV=[
+ {id:'PAY-3318',u:4,to:'Roy Brothers',what:'Raw jute, 3 bills',amt:48.6,due:'Today'},
+ {id:'PAY-3322',u:1,to:'Mondal Jute Agency',what:'Advance for TD4 lot',amt:25.0,due:'Today'},
+ {id:'PAY-3327',u:6,to:'Power utility',what:'November bill',amt:31.2,due:'05 Dec'},
+ {id:'PAY-3331',u:3,to:'Saha Baling Works',what:'Raw jute, 1 bill',amt:19.4,due:'06 Dec'},
+ {id:'PAY-3340',u:5,to:'Payroll, week 49',what:'Wages, 3 shifts',amt:62.8,due:'07 Dec'}];
+const MACH=[
+ {u:6,m:'Loom bank 4 (24 looms)',c:'Main drive belt',h:5.5,st:'Open'},
+ {u:4,m:'Spinning frame 12',c:'Bearing failure',h:3.0,st:'Open'},
+ {u:2,m:'Calender 2',c:'Planned oiling',h:1.5,st:'Closed'},
+ {u:1,m:'Card 7',c:'Sliver break',h:0.8,st:'Closed'}];
+const INSP=[
+ {l:'L-5561',u:5,v:'Ghosh Fibre Supply',cl:'TD4',f:'TD4',m:17.6,d:'Accept'},
+ {l:'L-5502',u:4,v:'Roy Brothers',cl:'TD5',f:'TD6',m:21.3,d:'Downgrade, price cut'},
+ {l:'L-5517',u:6,v:'Dey Agro Jute',cl:'W5',f:'W5',m:20.4,d:'Accept with moisture cut'},
+ {l:'L-5544',u:3,v:'Saha Baling Works',cl:'TD3',f:'TD3',m:16.9,d:'Accept'},
+ {l:'L-5498',u:2,v:'Pal Jute Depot',cl:'W5',f:'W6',m:19.9,d:'Downgrade, price cut'}];
+const BANK=UNITS.map(u=>({u:u.id,bank:Math.round(u.cash*0.82*10)/10,cashbook:Math.round(u.cash*0.18*10)/10,cc:u.cc,use:Math.round(u.cc*(0.38+u.id*0.045))}));
+
+/* ---------- state ---------- */
+const S={unit:'all',route:'dashboard',tab:{proc:'po',prod:'flow',cash:'forecast'},shift:'all',
+ saved:[],extraOrders:[],hold:{},approved:{},tally:{},prod:'hessian',adj:0,reason:'Peak bagging season, extra government order expected',scen:{vol:0,price:0}};
+UNITS.forEach(u=>S.tally[u.id]=u.id%3===0?'Replacing Tally':'Feeding Tally');
+const F=rows=>S.unit==='all'?rows:rows.filter(r=>r.u==S.unit);
+const US=()=>F(UNITS.map(u=>Object.assign({u:u.id},u)));
+
+/* ---------- chart helpers ---------- */
+function niceStep(m){const p=Math.pow(10,Math.floor(Math.log10(m)));const f=m/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+function lineChart(o){
+ const W=720,H=o.h||280,L=50,R=12,T=14,B=26;
+ const vals=[].concat(...o.series.map(s=>s.data),o.band?o.band.hi:[],o.band?o.band.lo:[]).filter(v=>v!=null);
+ const step=niceStep(Math.max(...vals)/4),max=step*Math.ceil(Math.max(...vals)/step),n=o.labels.length;
+ const x=i=>L+(W-L-R)*i/(n-1),y=v=>T+(H-T-B)*(1-v/max);
+ let g='';
+ for(let v=0;v<=max+1e-9;v+=step)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+num(v)+'</text>';
+ o.labels.forEach((t,i)=>{if(i%3===0)g+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+t+'</text>'});
+ if(o.split!=null)g+='<line x1="'+x(o.split)+'" x2="'+x(o.split)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--muted)" stroke-dasharray="3 4"/><text x="'+(x(o.split)+6)+'" y="'+(T+10)+'">Forecast</text>';
+ if(o.band){let p='',q='';o.band.hi.forEach((v,i)=>{if(v!=null)p+=(p?'L':'M')+x(i)+' '+y(v)});for(let i=n-1;i>=0;i--){const v=o.band.lo[i];if(v!=null)q+='L'+x(i)+' '+y(v)}g+='<path d="'+p+q+'Z" fill="var(--accent)" fill-opacity=".14" stroke="none"/>'}
+ o.series.forEach(s=>{let d='';s.data.forEach((v,i)=>{if(v!=null)d+=(d?'L':'M')+x(i)+' '+y(v)});g+='<path d="'+d+'" fill="none" stroke="'+s.c+'" stroke-width="2"'+(s.dash?' stroke-dasharray="6 4"':'')+'/>'});
+ return '<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+o.aria+'">'+g+'</svg>';
+}
+function cashChart(inf,out,close,labels){
+ const W=720,H=270,L=50,R=12,T=14,B=26,n=inf.length;
+ const mx=Math.max(...inf,...out,...close),step=niceStep(mx/4),max=step*Math.ceil(mx/step);
+ const y=v=>T+(H-T-B)*(1-v/max),cw=(W-L-R)/n,x=i=>L+cw*i;
+ let g='';
+ for(let v=0;v<=max+1e-9;v+=step)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+num(v)+'</text>';
+ const bw=cw*0.3;
+ inf.forEach((v,i)=>{g+='<rect x="'+(x(i)+cw*0.15)+'" y="'+y(v)+'" width="'+bw+'" height="'+(y(0)-y(v))+'" fill="var(--good)" opacity=".85"/><rect x="'+(x(i)+cw*0.15+bw+1)+'" y="'+y(out[i])+'" width="'+bw+'" height="'+(y(0)-y(out[i]))+'" fill="var(--warn)" opacity=".85"/><text x="'+(x(i)+cw/2)+'" y="'+(H-8)+'" text-anchor="middle">'+labels[i]+'</text>'});
+ let d='';close.forEach((v,i)=>{d+=(d?'L':'M')+(x(i)+cw/2)+' '+y(v)});
+ g+='<path d="'+d+'" fill="none" stroke="var(--ink)" stroke-width="2"/>';
+ close.forEach((v,i)=>{g+='<circle cx="'+(x(i)+cw/2)+'" cy="'+y(v)+'" r="3" fill="var(--ink)"/>'});
+ return '<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Thirteen week cash forecast in lakh rupees">'+g+'</svg>';
+}
+const tbl=(cols,rows,click)=>'<div class="scroll"><table><thead><tr>'+cols.map(c=>'<th'+(c.n?' class="n"':'')+'>'+c.h+'</th>').join('')+'</tr></thead><tbody>'+
+ rows.map(r=>'<tr'+(click?' class="click" '+click(r):'')+'>'+cols.map(c=>'<td'+(c.n?' class="n"':'')+'>'+c.f(r)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const head=(t,p,a)=>'<div class="head"><div><h1>'+t+'</h1><p>'+p+'</p></div><div class="row">'+(a||'')+'</div></div>';
+const tabs=(key,items)=>'<div class="tabs" role="tablist">'+items.map(i=>'<button class="tab'+(S.tab[key]===i[0]?' on':'')+'" data-tab="'+key+':'+i[0]+'" type="button">'+i[1]+'</button>').join('')+'</div>';
+const bar=(p,k)=>'<div class="bar '+(k||'')+'"><i style="width:'+Math.min(100,p)+'%"></i></div>';
+
+/* ---------- views ---------- */
+const V={};
+V.dashboard=()=>{
+ const us=US(),cash=sum(us,u=>u.cash),recv=sum(us,u=>u.recv),pay=sum(us,u=>u.pay),stock=sum(us,u=>u.stock),out=sum(us,u=>u.out);
+ const eff=sum(us,u=>u.eff*u.out)/out,w=sum(us,u=>u.waste*u.out)/out;
+ const kp=[['Cash and bank',lk(cash),'across '+us.length+' unit'+(us.length>1?'s':'')],['Receivables',lk(recv),'to collect'],['Payables',lk(pay),'to pay'],
+  ['Raw jute stock',num(stock)+' qtl','book quantity'],['Output today',num(out)+' t','all departments'],['Efficiency',num(eff,1)+'%','wastage '+num(w,1)+'%']];
+ const al=[['crit','Unit 4 · Budge Budge','Cash is ₹36 L against ₹48.6 L of payments waiting for approval.'],
+  ['warn','Unit 6 · Serampore','Loom bank 4 stopped 5.5 hours. Efficiency 74%, wastage 7.8%.'],
+  ['warn','Vendor V-1160 · Roy Brothers','Moisture averaged 21.3% over the last 6 lots. On watch-list.'],
+  ['warn','Orders','SO-7742 is on credit hold: Anand Bagging Works is near its limit.'],
+  ['good','Demand forecast','Sacking demand is forecast to rise 14% from January. Review the jute buying plan.']]
+  .filter(a=>S.unit==='all'||a[1].indexOf('Unit '+S.unit)===0||a[1].indexOf('Unit')!==0);
+ const rows=UNITS.filter(u=>S.unit==='all'||u.id==S.unit);
+ const st=u=>u.cash<60?pill('Low cash','crit'):(u.eff<78||u.waste>7)?pill('Check output','warn'):pill('On track','good');
+ return head('Group overview','Eight units, one view. Click a unit to focus every screen on it.')+
+ '<div class="grid k6">'+kp.map(k=>'<div class="card kpi"><div class="l">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="d">'+k[2]+'</div></div>').join('')+'</div>'+
+ '<div class="grid c2" style="margin-top:14px"><div class="card"><h3>Units today</h3>'+
+ tbl([{h:'Unit',f:u=>uname(u.id)},{h:'Output t',n:1,f:u=>u.out},{h:'Efficiency',n:1,f:u=>u.eff+'%'},{h:'Wastage',n:1,f:u=>u.waste+'%'},{h:'Cash',n:1,f:u=>lk(u.cash)},{h:'Status',f:st}],rows,u=>'data-unit="'+u.id+'"')+'</div>'+
+ '<div class="card"><h3>Needs attention</h3>'+al.map(a=>'<div class="alert"><span class="dot d-'+a[0]+'"></span><div><b>'+a[1]+'</b><div class="note">'+a[2]+'</div></div></div>').join('')+'</div></div>'+
+ '<div class="card" style="margin-top:14px"><h3>Output by unit, tonnes per day</h3><div class="grid" style="gap:8px">'+
+ UNITS.map(u=>'<div class="row" style="flex-wrap:nowrap"><span style="width:150px;flex:none">'+uname(u.id)+'</span><div style="flex:1;min-width:60px">'+bar(u.out,u.eff<78?'w':'')+'</div><span style="width:44px;text-align:right">'+u.out+'</span></div>').join('')+'</div></div>';
+};
+
+V.procurement=()=>{
+ let body='';
+ if(S.tab.proc==='po'){
+  body='<div class="card">'+tbl([{h:'PO',f:p=>p.id},{h:'Unit',f:p=>uname(p.u)},{h:'Vendor',f:p=>p.v},{h:'Grade',f:p=>p.g},{h:'Qty',n:1,f:p=>num(p.q)+(p.g==='Batching oil'?' kg':' qtl')},{h:'Rate',n:1,f:p=>'₹'+num(p.r)},{h:'Value',n:1,f:p=>lk(p.q*p.r/1e5)},
+  {h:'Status',f:p=>pill(p.st,p.st==='Pending approval'?'warn':p.st==='Draft'?'n':'good')},{h:'',f:p=>p.st==='Pending approval'?'<button class="btn sm" data-act="approvepo:'+p.id+'" type="button">Approve</button>':''}],F(POS).map(p=>S.approved[p.id]?Object.assign({},p,{st:'Approved'}):p))+
+  '<p class="note">Purchases above the unit limit wait for the owner. Limits are a sample approval matrix.</p></div>';
+ }else if(S.tab.proc==='vendors'){
+  body='<div class="card">'+tbl([{h:'Vendor',f:v=>v.n+'<div class="note">'+v.id+' · '+v.t+'</div>'},{h:'Unit',f:v=>uname(v.u)},{h:'Score',f:v=>'<div class="row" style="flex-wrap:nowrap">'+bar(v.s,v.s<70?'c':v.s<80?'w':'')+'<b>'+v.s+'</b></div>'},
+  {h:'Grade accepted',n:1,f:v=>v.acc+'%'},{h:'Avg moisture',n:1,f:v=>v.m?v.m+'%':'n/a'},{h:'Shortage',n:1,f:v=>v.sh+'%'},{h:'Outstanding',n:1,f:v=>lk(v.o)},{h:'Status',f:v=>pill(v.st,v.st==='Active'?'good':'crit')}],F(VENDORS))+
+  '<p class="note">Score blends price against market, grade accepted, moisture, shortage, delivery and disputes. Weights are configurable.</p></div>';
+ }else{
+  const vs=F(VENDORS).filter(v=>['Agent','Mandi trader','Baler'].indexOf(v.t)>-1);
+  body='<div class="card"><h3>Weighbridge and gate entry</h3><p class="sub">Raw jute receipt with moisture deduction. Works offline at the gate in the real app.</p><div class="form">'+
+  '<label>Vendor<select id="g_v">'+vs.map(v=>'<option>'+v.n+'</option>').join('')+'</select></label>'+
+  '<label>Grade<select id="g_g" oninput="gateCalc()"><option>TD3</option><option selected>TD4</option><option>TD5</option><option>W5</option></select></label>'+
+  '<label>Gross weight, kg<input id="g_w" type="number" value="18400" oninput="gateCalc()"></label>'+
+  '<label>Moisture, %<input id="g_m" type="number" step="0.1" value="19.6" oninput="gateCalc()"></label>'+
+  '<label>Rate per quintal, ₹<input id="g_r" type="number" value="6150" oninput="gateCalc()"></label>'+
+  '<label>Advance to adjust, ₹<input id="g_a" type="number" value="40000" oninput="gateCalc()"></label>'+
+  '<label>Payment<select id="g_p" oninput="gateCalc()"><option>Credit</option><option>Cash</option></select></label></div>'+
+  '<div class="calc" id="g_out"></div><div class="row" style="margin-top:12px"><button class="btn" data-act="savegate" type="button">Save receipt</button><span class="note">Rule used: 1% weight deducted for every 1% moisture above 18%. A sample rule, set per unit in the real app.</span></div></div>'+
+  '<div class="card" style="margin-top:14px"><h3>Receipts saved in this session</h3>'+(S.saved.length?tbl([{h:'GRN',f:r=>r.id},{h:'Vendor',f:r=>r.v},{h:'Grade',f:r=>r.g},{h:'Net qty, qtl',n:1,f:r=>r.net},{h:'Payable',n:1,f:r=>'₹'+num(r.pay)},{h:'Payment',f:r=>r.mode}],S.saved):'<p class="note">Nothing saved yet. Fill the form above and press Save receipt.</p>')+'</div>';
+ }
+ return head('Vendors and procurement','Purchase orders, vendor scorecards and raw jute receipt.')+tabs('proc',[['po','Purchase orders'],['vendors','Vendor scorecards'],['gate','Gate entry']])+body;
+};
+window.gateCalc=function(){
+ const o=$('#g_out');if(!o)return;
+ const w=+$('#g_w').value||0,m=+$('#g_m').value||0,r=+$('#g_r').value||0,a=+$('#g_a').value||0,mode=$('#g_p').value;
+ const ded=Math.max(0,m-18),net=w*(1-ded/100),amt=net/100*r,pay=Math.max(0,amt-a);
+ window.__g={net:Math.round(net/100*10)/10,pay:Math.round(pay),mode:mode};
+ o.innerHTML='<div><b>'+num(ded,1)+'%</b><span>Moisture deduction</span></div><div><b>'+num(net)+' kg</b><span>Net weight</span></div><div><b>₹'+num(amt)+'</b><span>Gross amount</span></div><div><b>₹'+num(pay)+'</b><span>Payable after advance</span></div>'+
+ (mode==='Cash'&&pay>50000?'<div style="grid-column:1/-1">'+pill('Cash purchase above the sample ₹50,000 limit: needs approval','warn')+'</div>':'')+
+ (m>20?'<div style="grid-column:1/-1">'+pill('Moisture above 20%: send to quality for a price decision','crit')+'</div>':'');
+};
+
+V.inventory=()=>{
+ const lots=F(LOTS),gr={};lots.forEach(l=>gr[l.g]=(gr[l.g]||0)+l.q);const mx=Math.max(...Object.values(gr),1);
+ return head('Inventory and warehouse','Raw jute by lot and grade, finished goods and transfers between units.')+
+ '<div class="grid c2"><div class="card"><h3>Raw jute by grade, quintals</h3><div class="grid" style="gap:8px">'+Object.keys(gr).sort().map(k=>'<div class="row" style="flex-wrap:nowrap"><span style="width:44px">'+k+'</span><div style="flex:1">'+bar(gr[k]/mx*100)+'</div><span style="width:64px;text-align:right">'+num(gr[k])+'</span></div>').join('')+'</div></div>'+
+ '<div class="card"><h3>Transfer between units</h3><div class="form"><label>From<select id="t_f">'+UNITS.map(u=>'<option value="'+u.id+'">'+uname(u.id)+'</option>').join('')+'</select></label><label>To<select id="t_t">'+UNITS.map((u,i)=>'<option value="'+u.id+'"'+(i===1?' selected':'')+'>'+uname(u.id)+'</option>').join('')+'</select></label><label>Grade<select id="t_g"><option>TD3</option><option>TD4</option><option>TD5</option><option>W5</option></select></label><label>Quantity, qtl<input id="t_q" type="number" value="500"></label></div><div class="row" style="margin-top:12px"><button class="btn" data-act="transfer" type="button">Create transfer</button><span class="note">Stock shows as in transit until the other unit receives it.</span></div></div></div>'+
+ '<div class="card" style="margin-top:14px"><h3>Raw jute lots</h3>'+tbl([{h:'Lot',f:l=>l.l},{h:'Unit',f:l=>uname(l.u)},{h:'Grade',f:l=>l.g},{h:'Vendor',f:l=>l.v},{h:'Qty, qtl',n:1,f:l=>num(l.q)},{h:'Age, days',n:1,f:l=>l.a},{h:'Location',f:l=>l.loc},{h:'Storage loss',n:1,f:l=>pill(l.sh+'%',l.sh>3?'crit':l.sh>2?'warn':'good')}],lots)+'<p class="note">Storage loss is weight lost between receipt and today. Old lots with high loss are issued first.</p></div>'+
+ '<div class="card" style="margin-top:14px"><h3>Finished goods</h3>'+tbl([{h:'Product',f:f=>f.p},{h:'Unit',f:f=>uname(f.u)},{h:'Stock',n:1,f:f=>f.q+' t'},{h:'Bales',n:1,f:f=>f.bales?num(f.bales):'n/a'}],F(FG))+'</div>';
+};
+
+V.production=()=>{
+ const us=US(),sh={all:1,A:.36,B:.35,C:.29}[S.shift],out=sum(us,u=>u.out)*sh,w=sum(us,u=>u.waste*u.out)/Math.max(1,sum(us,u=>u.out));
+ const ST=[['Batching',1.2],['Carding',2.0],['Drawing',.7],['Spinning',1.3],['Weaving',.9],['Finishing',.5]];
+ const k=w/5.7,real=ST.map(s=>[s[0],s[1],s[1]*k]);
+ let need=out;for(let i=real.length-1;i>=0;i--)need=need/(1-real[i][2]/100);
+ let inp=need;const rows=real.map(s=>{const lost=inp*s[2]/100,o=inp-lost,r={n:s[0],i:inp,o:o,l:lost,p:s[2],std:s[1]};inp=o;return r});
+ let body='';
+ if(S.tab.prod==='flow'){
+  body='<div class="flow">'+rows.map(r=>'<div class="stage'+(r.p>r.std*1.15?' hot':'')+'"><b>'+r.n+'</b><div>in '+num(r.i,1)+' t</div><div>out '+num(r.o,1)+' t</div><div>wastage '+num(r.p,1)+'%</div></div>').join('')+'<div class="stage"><b>Baling</b><div>packed '+num(out,1)+' t</div><div>bales '+num(out*4)+'</div></div></div>'+
+  '<div class="card" style="margin-top:14px"><h3>Wastage against standard</h3>'+tbl([{h:'Stage',f:r=>r.n},{h:'Input, t',n:1,f:r=>num(r.i,1)},{h:'Output, t',n:1,f:r=>num(r.o,1)},{h:'Lost, t',n:1,f:r=>num(r.l,2)},{h:'Wastage',n:1,f:r=>num(r.p,1)+'%'},{h:'Standard',n:1,f:r=>num(r.std,1)+'%'},{h:'Flag',f:r=>r.p>r.std*1.15?pill('Above standard','warn'):pill('Within range','good')}],rows)+'<p class="note">Highlighted stages exceed standard by more than 15%. Standards are samples.</p></div>';
+ }else if(S.tab.prod==='mach'){
+  body='<div class="card">'+tbl([{h:'Unit',f:m=>uname(m.u)},{h:'Machine',f:m=>m.m},{h:'Cause',f:m=>m.c},{h:'Down, hours',n:1,f:m=>m.h},{h:'Status',f:m=>pill(m.st,m.st==='Open'?'crit':'good')}],F(MACH))+'</div>';
+ }else{
+  body='<div class="card"><h3>Incoming jute inspection</h3>'+tbl([{h:'Lot',f:i=>i.l},{h:'Unit',f:i=>uname(i.u)},{h:'Vendor',f:i=>i.v},{h:'Grade claimed',f:i=>i.cl},{h:'Grade found',f:i=>i.f===i.cl?i.f:'<b>'+i.f+'</b>'},{h:'Moisture',n:1,f:i=>i.m+'%'},{h:'Decision',f:i=>pill(i.d,i.d==='Accept'?'good':'warn')}],F(INSP))+'<p class="note">Each decision feeds the vendor scorecard.</p></div>';
+ }
+ return head('Production and quality','Stage-wise output, wastage and machine downtime.','<select class="sel" id="shiftSel" aria-label="Shift"><option value="all">All 3 shifts</option><option value="A">Shift A</option><option value="B">Shift B</option><option value="C">Shift C</option></select>')+
+ tabs('prod',[['flow','Stage flow'],['mach','Machine downtime'],['qc','Quality']])+body;
+};
+
+V.orders=()=>{
+ const all=F(ORDERS.concat(S.extraOrders)).map(o=>S.hold[o.id]?Object.assign({},o,{st:'Confirmed'}):o);
+ const tp={Government:'warn',Export:'good',Domestic:'n'};
+ return head('Sales and orders','Order booking with a credit check, from quote to dispatch.')+
+ '<div class="card"><h3>New order</h3><div class="form"><label>Customer<select id="o_c" oninput="orderCalc()">'+CUST.map(c=>'<option>'+c.n+'</option>').join('')+'</select></label>'+
+ '<label>Unit<select id="o_u">'+UNITS.map(u=>'<option value="'+u.id+'">'+uname(u.id)+'</option>').join('')+'</select></label>'+
+ '<label>Product<select id="o_p"><option>Hessian 40 in</option><option>Sacking B-twill</option><option>Jute yarn 2-ply</option></select></label>'+
+ '<label>Quantity, tonnes<input id="o_q" type="number" value="150" oninput="orderCalc()"></label><label>Rate per tonne, ₹<input id="o_r" type="number" value="94000" oninput="orderCalc()"></label></div><div class="calc" id="o_out"></div>'+
+ '<div class="row" style="margin-top:12px"><button class="btn" data-act="neworder" type="button">Book order</button></div></div>'+
+ '<div class="card" style="margin-top:14px"><h3>Order book</h3>'+tbl([{h:'Order',f:o=>o.id},{h:'Customer',f:o=>o.c+' '+pill(o.t,tp[o.t])},{h:'Unit',f:o=>uname(o.u)},{h:'Product',f:o=>o.p},{h:'Qty, t',n:1,f:o=>o.q},{h:'Value',n:1,f:o=>lk(o.v)},{h:'Delivery',f:o=>o.d},{h:'Status',f:o=>pill(o.st,o.st==='Credit hold'?'crit':o.st==='Quoted'?'n':o.st==='Ready to dispatch'?'good':'warn')},{h:'',f:o=>o.st==='Credit hold'?'<button class="btn sm" data-act="release:'+o.id+'" type="button">Owner release</button>':''}],all)+'</div>';
+};
+window.orderCalc=function(){
+ const o=$('#o_out');if(!o)return;
+ const c=CUST.find(x=>x.n===$('#o_c').value),q=+$('#o_q').value||0,r=+$('#o_r').value||0,v=q*r/1e5,after=c.out+v;
+ window.__o={c:c.n,t:c.t,v:Math.round(v*10)/10,over:after>c.lim};
+ o.innerHTML='<div><b>'+lk(v)+'</b><span>Order value</span></div><div><b>'+lk(c.out)+'</b><span>Outstanding now</span></div><div><b>'+lk(c.lim)+'</b><span>Credit limit</span></div><div><b>'+num(after/c.lim*100)+'%</b><span>Limit used after order</span></div>'+
+ '<div style="grid-column:1/-1">'+(after>c.lim?pill('Over the limit by '+lk(after-c.lim)+'. Order will go on credit hold for owner approval.','crit'):pill('Within credit limit','good'))+'</div>';
+};
+
+V.cash=()=>{
+ const us=US(),total=sum(UNITS,u=>u.cash),share=sum(us,u=>u.cash)/total;
+ const inf0=[820,760,900,1040,870,940,1100,980,860,1020,1150,990,930],out0=[900,880,760,1250,1100,820,980,1320,1180,900,1050,1400,1010];
+ const inf=inf0.map(v=>v*share),out=out0.map(v=>v*share);let c=sum(us,u=>u.cash);const close=inf.map((v,i)=>{c+=v-out[i];return c});
+ const labels=inf.map((_,i)=>'W'+(i+1)),low=Math.min(...close);
+ let body='';
+ if(S.tab.cash==='forecast'){
+  body='<div class="grid k6"><div class="card kpi"><div class="l">Cash and bank today</div><div class="v">'+lk(sum(us,u=>u.cash))+'</div></div><div class="card kpi"><div class="l">Lowest in 13 weeks</div><div class="v">'+lk(low)+'</div><div class="d">'+(low<0?'Funding gap, plan a drawdown':'No gap forecast')+'</div></div><div class="card kpi"><div class="l">Closing, week 13</div><div class="v">'+lk(close[12])+'</div></div></div>'+
+  '<div class="card" style="margin-top:14px"><h3>13-week cash forecast, ₹ lakh</h3><p class="sub">Built from open receivables, payables, planned jute buying and payroll.</p>'+cashChart(inf,out,close,labels)+'<div class="legend"><span><i style="background:var(--good)"></i>Inflow</span><span><i style="background:var(--warn)"></i>Outflow</span><span><i style="background:var(--ink)"></i>Closing balance</span></div></div>';
+ }else if(S.tab.cash==='banks'){
+  body='<div class="card">'+tbl([{h:'Unit',f:b=>uname(b.u)},{h:'Bank',n:1,f:b=>lk(b.bank)},{h:'Cash book',n:1,f:b=>lk(b.cashbook)},{h:'Cash credit limit',n:1,f:b=>lk(b.cc)},{h:'Drawn',f:b=>'<div class="row" style="flex-wrap:nowrap">'+bar(b.use/b.cc*100,b.use/b.cc>.85?'c':b.use/b.cc>.7?'w':'')+'<span>'+num(b.use/b.cc*100)+'%</span></div>'}],F(BANK))+'<p class="note">Each unit is its own legal entity with its own accounts. Group totals are a view, not a merged account.</p></div>';
+ }else{
+  const list=F(APPROV);
+  body='<div class="card">'+(list.length?tbl([{h:'Request',f:a=>a.id},{h:'Unit',f:a=>uname(a.u)},{h:'Pay to',f:a=>a.to},{h:'For',f:a=>a.what},{h:'Amount',n:1,f:a=>lk(a.amt)},{h:'Due',f:a=>a.due},{h:'',f:a=>S.approved[a.id]?pill('Approved','good'):'<button class="btn sm" data-act="approve:'+a.id+'" type="button">Approve</button>'}],list):'<p class="note">No payments waiting for this unit.</p>')+'</div>';
+ }
+ return head('Cash management','Daily position, 13-week forecast and payment approvals.')+tabs('cash',[['forecast','Forecast'],['banks','Banks and limits'],['appr','Payment approvals']])+body;
+};
+
+/* demand model */
+const BASE={hessian:3400,sacking:5200,yarn:1900},PRICE={hessian:92000,sacking:98000,yarn:108000};
+const NAMES={hessian:'Hessian',sacking:'Sacking',yarn:'Jute yarn'};
+function season(p,m){return p==='hessian'?1+.10*Math.cos(2*Math.PI*(m-7)/12):p==='sacking'?1+.26*Math.cos(2*Math.PI*(m-.5)/12):1+.08*Math.cos(2*Math.PI*(m-8)/12)}
+function demand(p){
+ const L=[],act=[],fc=[],lo=[],hi=[],adj=[];
+ for(let i=0;i<36;i++){
+  const mo=(11+i)%12,yr=2024+Math.floor((11+i)/12);L.push(MN[mo]+' '+String(yr).slice(2));
+  const f=BASE[p]*(1+.004*i)*season(p,mo);
+  if(i<24){act.push(Math.round(f*(1+.06*Math.sin(i*2.3)+.03*Math.cos(i*5.1))));fc.push(null);lo.push(null);hi.push(null);adj.push(null)}
+  else{const b=.05+.006*(i-24);act.push(null);fc.push(Math.round(f));lo.push(Math.round(f*(1-b)));hi.push(Math.round(f*(1+b)));adj.push(i<27?Math.round(f*(1+S.adj/100)):Math.round(f))}
+ }
+ fc[23]=act[23];adj[23]=act[23];lo[23]=act[23];hi[23]=act[23];
+ return {L,act,fc,lo,hi,adj};
+}
+V.demand=()=>{
+ const p=S.prod,d=demand(p),rate=6200*(1+S.scen.price/100);
+ const fut=[];for(let i=24;i<36;i++)fut.push({m:d.L[i],t:(S.adj?d.adj[i]:d.fc[i])*(1+S.scen.vol/100)});
+ const jute=t=>t*10/(1-.115);
+ const plan=fut.slice(0,6).map(r=>({m:r.m,t:r.t,q:jute(r.t),c:jute(r.t)*rate/1e5}));
+ const marginT=PRICE[p]-1.13*rate*10-14000,annual=sum(fut,r=>r.t)*marginT/1e7,peak=Math.max(...fut.map(r=>jute(r.t)*rate/1e5));
+ const series=[{data:d.act,c:'var(--ink)'},{data:d.fc,c:'var(--accent)'}];
+ if(S.adj)series.push({data:d.adj,c:'var(--warn)',dash:1});
+ return head('Demand prediction','Forecast by product from past orders and season, turned into a jute buying plan.','<select class="sel" id="prodSel" aria-label="Product">'+Object.keys(NAMES).map(k=>'<option value="'+k+'"'+(k===p?' selected':'')+'>'+NAMES[k]+'</option>').join('')+'</select>')+
+ '<div class="card"><h3>'+NAMES[p]+' demand, tonnes per month, all units</h3><p class="sub">Two years of history and a 12-month forecast with its range. Prototype curves are generated, not real orders.</p>'+
+ lineChart({labels:d.L,series:series,band:{lo:d.lo,hi:d.hi},split:23,aria:NAMES[p]+' monthly demand with forecast range'})+
+ '<div class="legend"><span><i style="background:var(--ink)"></i>Actual</span><span><i style="background:var(--accent)"></i>Forecast</span><span><i style="background:var(--accent);opacity:.3;height:8px"></i>Likely range</span>'+(S.adj?'<span><i style="background:var(--warn)"></i>Planner override</span>':'')+'</div></div>'+
+ '<div class="grid c2" style="margin-top:14px"><div class="card"><h3>Planner override</h3><p class="sub">Adjust the next 3 months. The reason is recorded and scored against actuals later.</p><div class="form"><label>Change, %<input id="adj" type="number" value="'+S.adj+'"></label><label>Reason<input id="reason" type="text" value="'+S.reason+'"></label></div><div class="row" style="margin-top:12px"><button class="btn" data-act="adjust" type="button">Apply override</button>'+(S.adj?'<button class="btn alt" data-act="clearadj" type="button">Clear</button>':'')+'</div></div>'+
+ '<div class="card"><h3>What-if</h3><div class="form"><label>Order volume: <b id="volv">'+(S.scen.vol>0?'+':'')+S.scen.vol+'%</b><input id="vol" type="range" min="-20" max="20" value="'+S.scen.vol+'"></label><label>Raw jute price: <b id="prv">'+(S.scen.price>0?'+':'')+S.scen.price+'%</b><input id="pri" type="range" min="-20" max="30" value="'+S.scen.price+'"></label></div>'+
+ '<div class="calc"><div><b>₹'+num(marginT)+'</b><span>Margin per tonne</span></div><div><b>'+lk(annual*100)+'</b><span>12-month margin</span></div><div><b>'+lk(peak)+'</b><span>Biggest month of jute buying</span></div></div></div></div>'+
+ '<div class="card" style="margin-top:14px"><h3>Raw jute buying plan, next 6 months</h3>'+tbl([{h:'Month',f:r=>r.m},{h:NAMES[p]+' needed, t',n:1,f:r=>num(r.t)},{h:'Raw jute, qtl',n:1,f:r=>num(r.q)},{h:'Cash needed',n:1,f:r=>lk(r.c)}],plan)+'<p class="note">Assumes 11.5% process loss and ₹'+num(rate)+' per quintal. Price outlook is advisory and kept apart from the demand forecast.</p></div>';
+};
+
+V.units=()=>head('Units and companies','Each unit is a separate legal entity with its own GST registration, bank accounts and books.')+
+ '<div class="ucards">'+UNITS.filter(u=>S.unit==='all'||u.id==S.unit).map(u=>'<div class="card"><h3>'+uname(u.id)+'</h3><div class="note">Sample Jute Mills Pvt Ltd, unit '+u.id+'</div><dl class="kv"><dt>GST registration</dt><dd>Own, sample</dd><dt>Workforce</dt><dd>'+num(u.w)+' in 3 shifts</dd><dt>Looms</dt><dd>'+u.looms+'</dd><dt>Bank accounts</dt><dd>2 current, 1 cash credit</dd><dt>Accounting</dt><dd>'+S.tally[u.id]+'</dd></dl><button class="btn alt sm" data-act="tally:'+u.id+'" type="button">Switch Tally mode</button></div>').join('')+'</div>'+
+ '<p class="note" style="margin-top:12px">Feeding Tally exports vouchers to the unit\'s Tally company. Replacing Tally makes this system the books of record.</p>';
+
+/* ---------- shell ---------- */
+const ROUTES=[['Overview',[['dashboard','Group overview']]],['Buy',[['procurement','Vendors and procurement'],['inventory','Inventory']]],['Make',[['production','Production and quality']]],['Sell',[['orders','Sales and orders']]],['Money',[['cash','Cash management']]],['Plan',[['demand','Demand prediction']]],['Admin',[['units','Units and companies']]]];
+$('#rail').innerHTML='<div class="brand">JuteOps<small>Group ERP prototype</small></div>'+ROUTES.map(g=>'<div class="grp">'+g[0]+'</div>'+g[1].map(r=>'<button class="nav" data-go="'+r[0]+'" type="button">'+r[1]+'</button>').join('')).join('');
+$('#unitSel').innerHTML='<option value="all">All 8 units</option>'+UNITS.map(u=>'<option value="'+u.id+'">'+uname(u.id)+'</option>').join('');
+$('#today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2400)}
+function render(){
+ document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.go===S.route));
+ $('#view').innerHTML=V[S.route]();
+ $('#unitSel').value=S.unit;
+ if(S.route==='procurement'&&S.tab.proc==='gate')gateCalc();
+ if(S.route==='orders')orderCalc();
+ const sh=$('#shiftSel');if(sh)sh.value=S.shift;
+}
+function go(r){S.route=r;try{history.replaceState(null,'','#'+r)}catch(e){}render();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-go],[data-tab],[data-act],[data-unit]');if(!t)return;
+ if(t.dataset.go)return go(t.dataset.go);
+ if(t.dataset.unit){S.unit=t.dataset.unit;return render()}
+ if(t.dataset.tab){const a=t.dataset.tab.split(':');S.tab[a[0]]=a[1];return render()}
+ const a=t.dataset.act.split(':'),k=a[0],id=a[1];
+ if(k==='approvepo'){S.approved[id]=1;toast('Purchase order approved')}
+ if(k==='approve'){S.approved[id]=1;toast('Payment approved')}
+ if(k==='release'){S.hold[id]=1;toast('Credit hold released by owner')}
+ if(k==='tally'){const u=+id;S.tally[u]=S.tally[u]==='Feeding Tally'?'Replacing Tally':'Feeding Tally';toast('Unit '+u+': '+S.tally[u])}
+ if(k==='savegate'){const g=window.__g,s=$('#g_v');S.saved.unshift({id:'GRN-'+(4200+S.saved.length+1),v:s.value,g:$('#g_g').value,net:g.net,pay:g.pay,mode:g.mode});toast('Receipt saved')}
+ if(k==='transfer'){const f=$('#t_f').value,to=$('#t_t').value;toast(f===to?'Choose two different units':'Transfer created: '+num(+$('#t_q').value)+' qtl '+$('#t_g').value+', unit '+f+' to unit '+to+' (in transit)')}
+ if(k==='neworder'){const o=window.__o,u=+$('#o_u').value;S.extraOrders.unshift({id:'SO-'+(7760+S.extraOrders.length),c:o.c,t:o.t,u:u,p:$('#o_p').value,q:+$('#o_q').value,v:o.v,d:'To schedule',st:o.over?'Credit hold':'Confirmed'});toast(o.over?'Order booked on credit hold':'Order booked')}
+ if(k==='adjust'){S.adj=+$('#adj').value||0;S.reason=$('#reason').value;toast('Override recorded for the next 3 months')}
+ if(k==='clearadj'){S.adj=0;toast('Override cleared')}
+ render();
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='unitSel'){S.unit=e.target.value;render()}
+ if(e.target.id==='shiftSel'){S.shift=e.target.value;render()}
+ if(e.target.id==='prodSel'){S.prod=e.target.value;render()}
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='vol'){const x=+e.target.value;$('#volv').textContent=(x>0?'+':'')+x+'%'}
+ if(e.target.id==='pri'){const x=+e.target.value;$('#prv').textContent=(x>0?'+':'')+x+'%'}
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='vol'||e.target.id==='pri'){S.scen.vol=+$('#vol').value;S.scen.price=+$('#pri').value;render()}
+});
+$('#themeBtn').addEventListener('click',()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark'});
+const h=(location.hash||'').slice(1);if(V[h])S.route=h;
+window.addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(V[x]){S.route=x;render()}});
+render();
+})();
+</script>
+
+</body></html>
