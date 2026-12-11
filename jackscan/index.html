@@ -392,7 +392,11 @@ document.addEventListener('DOMContentLoaded', async function() {
 (function(){
   /* Light deterrent only: stops the right-click menu and common save / view-source shortcuts. */
   function editable(t){return t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));}
-  document.addEventListener('contextmenu',function(e){if(!editable(e.target))e.preventDefault();});
+  function block(e){if(!editable(e.target)){e.preventDefault();e.stopPropagation();return false;}}
+  window.addEventListener('contextmenu',block,true);
+  document.addEventListener('contextmenu',block,true);
+  document.oncontextmenu=block;
+  try{var s=document.createElement('style');s.textContent='img{-webkit-touch-callout:none}';document.head.appendChild(s);}catch(x){}
   document.addEventListener('dragstart',function(e){if(e.target&&e.target.tagName==='IMG')e.preventDefault();});
   document.addEventListener('keydown',function(e){
     var k=(e.key||'').toLowerCase(),m=e.ctrlKey||e.metaKey;
