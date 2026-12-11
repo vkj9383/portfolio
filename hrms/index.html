@@ -239,5 +239,19 @@ else{v.innerHTML='<div class="panel empty">Select a module from the sidebar.</di
 document.getElementById('globalSearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase();if(!q)return;const f=state.employees.find(x=>x.name.toLowerCase().includes(q)||x.email.toLowerCase().includes(q));if(f){state.selected=f.id;state.page='employee-360';render()}});
 render();
 </script>
+<!-- protect:start -->
+<script>
+(function(){
+  /* Light deterrent only: stops the right-click menu and common save / view-source shortcuts. */
+  function editable(t){return t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));}
+  document.addEventListener('contextmenu',function(e){if(!editable(e.target))e.preventDefault();});
+  document.addEventListener('dragstart',function(e){if(e.target&&e.target.tagName==='IMG')e.preventDefault();});
+  document.addEventListener('keydown',function(e){
+    var k=(e.key||'').toLowerCase(),m=e.ctrlKey||e.metaKey;
+    if(e.key==='F12'||(m&&(k==='s'||k==='u'))||(m&&e.shiftKey&&(k==='i'||k==='j'||k==='c'))||(e.metaKey&&e.altKey&&(k==='i'||k==='u'||k==='j')))e.preventDefault();
+  });
+})();
+</script>
+<!-- protect:end -->
 </body>
 </html>
