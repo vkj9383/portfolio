@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visitor analytics | Vishal Kumar Jaiswal</title>
+<style>
+:root{--bg:#F1F4F9;--surface:#FFF;--ink:#0E1A2B;--ink-2:#33415A;--muted:#58667E;--line:#D5DCE8;--accent:#2250E0;--accent-ink:#FFF}
+@media (prefers-color-scheme:dark){:root{--bg:#0A111E;--surface:#111B2D;--ink:#EAF0FA;--ink-2:#BCC7DA;--muted:#8C9AB3;--line:#24324A;--accent:#86A6FF;--accent-ink:#0A111E;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink-2);font:400 16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}h1{color:var(--ink);font-size:clamp(26px,5vw,38px);line-height:1.15;margin:20px 0 10px}h2{color:var(--ink);font-size:18px;margin:28px 0 8px}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600;margin:8px 0}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+ul{padding-left:20px;margin:6px 0}li{margin:4px 0}code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:14px;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="../">&larr; Back to resume</a>
+<h1>Visitor analytics</h1>
+<p>Private statistics for this portfolio. The numbers live in your Umami account, so they are visible only after you sign in.</p>
+<a class="btn" href="https://cloud.umami.is/" target="_blank" rel="noopener">Open my Umami dashboard &#8599;</a>
+<h2>What you can see there</h2>
+<div class="box"><ul>
+<li>Total visitors and page views, with daily, weekly and monthly charts (use the date range at the top).</li>
+<li>Visitor location: country, region and city.</li>
+<li>Most visited pages. Each project has its own page, so this shows which project is opened most.</li>
+<li>Average visit time, plus an event called <code>time-on-page</code> that records the seconds spent on each page. Open Events, choose <code>time-on-page</code> and view its <code>seconds</code> property.</li>
+<li>Referrers, devices, browsers and operating systems.</li>
+</ul></div>
+<h2>Leave your own visits out</h2>
+<p>Open the portfolio in your usual browser, press F12, choose Console and run:</p>
+<p><code>localStorage.setItem('umami.disabled', 1)</code></p>
+<p>That browser stops counting you.</p>
+<h2>Privacy</h2>
+<p>Umami does not use cookies and does not store visitors' personal data. The resume page says so in its footer.</p>
+</div>
+<!-- protect:start -->
+<script>
+(function(){
+  /* Light deterrent only: stops the right-click menu and common save / view-source shortcuts. */
+  function editable(t){return t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));}
+  function block(e){if(!editable(e.target)){e.preventDefault();e.stopPropagation();return false;}}
+  window.addEventListener('contextmenu',block,true);
+  document.addEventListener('contextmenu',block,true);
+  document.oncontextmenu=block;
+  try{var s=document.createElement('style');s.textContent='img{-webkit-touch-callout:none}';document.head.appendChild(s);}catch(x){}
+  document.addEventListener('dragstart',function(e){if(e.target&&e.target.tagName==='IMG')e.preventDefault();});
+  document.addEventListener('keydown',function(e){
+    var k=(e.key||'').toLowerCase(),m=e.ctrlKey||e.metaKey;
+    if(e.key==='F12'||(m&&(k==='s'||k==='u'))||(m&&e.shiftKey&&(k==='i'||k==='j'||k==='c'))||(e.metaKey&&e.altKey&&(k==='i'||k==='u'||k==='j')))e.preventDefault();
+  });
+})();
+</script>
+<!-- protect:end -->
+</body>
+</html>
