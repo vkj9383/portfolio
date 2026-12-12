@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vishal Kumar Jaiswal | Full-flow prototypes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F1F4F9;--surface:#FFF;--ink:#0E1A2B;--ink-2:#33415A;--muted:#58667E;--line:#D5DCE8;--accent:#2250E0;--accent-soft:#E3E9FC;--fd:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A111E;--surface:#111B2D;--ink:#EAF0FA;--ink-2:#BCC7DA;--muted:#8C9AB3;--line:#24324A;--accent:#86A6FF;--accent-soft:#17274A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0A111E;--surface:#111B2D;--ink:#EAF0FA;--ink-2:#BCC7DA;--muted:#8C9AB3;--line:#24324A;--accent:#86A6FF;--accent-soft:#17274A;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink-2);font:400 16px/1.6 var(--fb)}
+.wrap{max-width:1040px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:36px}
+.top a{color:var(--accent);text-decoration:none;font-weight:500}.top a:hover{text-decoration:underline}
+button{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+h1{font:700 clamp(28px,5vw,44px)/1.1 var(--fd);color:var(--ink);letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.lead{max-width:60ch;margin:0 0 32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;text-decoration:none;color:inherit;min-width:0}
+.card:hover{border-color:var(--accent)}.card:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card h2{font:600 20px/1.25 var(--fd);color:var(--ink);margin:0}.card p{margin:0;color:var(--muted);flex:1}
+.tag{align-self:flex-start;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:6px}
+.go{margin-top:10px;font-weight:600;color:var(--accent)}
+.note{margin-top:28px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="../">&larr; Back to resume</a><button id="th" type="button">Theme</button></div>
+<h1>Full-flow prototypes</h1>
+<p class="lead">Clickable prototypes with sample data. Each one opens in a new tab. Best viewed on a laptop or larger screen.</p>
+<div class="grid">
+<a class="card" href="adreel/" target="_blank" rel="noopener"><span class="tag">Ad platform</span><h2>AdReel</h2><p>TV Channel Ad Management System</p><span class="go">Open prototype <i aria-hidden="true">&#8599;</i></span></a>
+<a class="card" href="linka-affiliate/" target="_blank" rel="noopener"><span class="tag">Linka</span><h2>Linka Affiliate Management System</h2><p>My Account</p><span class="go">Open prototype <i aria-hidden="true">&#8599;</i></span></a>
+<a class="card" href="linka-admin/" target="_blank" rel="noopener"><span class="tag">Linka</span><h2>Linka Admin Panel</h2><p>Master admin for the Linka platform</p><span class="go">Open prototype <i aria-hidden="true">&#8599;</i></span></a>
+<a class="card" href="linka-states/" target="_blank" rel="noopener"><span class="tag">Linka</span><h2>Linka All States</h2><p>Empty, locked, loading, offline and error states</p><span class="go">Open prototype <i aria-hidden="true">&#8599;</i></span></a>
+<a class="card" href="bankcore/" target="_blank" rel="noopener"><span class="tag">Banking</span><h2>BankCore</h2><p>Core Banking Full Flow</p><span class="go">Open prototype <i aria-hidden="true">&#8599;</i></span></a>
+<a class="card" href="jute-erp/" target="_blank" rel="noopener"><span class="tag">Manufacturing</span><h2>JuteOps ERP</h2><p>Jute ERP Full Flow</p><span class="go">Open prototype <i aria-hidden="true">&#8599;</i></span></a>
+<a class="card" href="kmc/" target="_blank" rel="noopener"><span class="tag">Government</span><h2>KMC Municipal System</h2><p>KMC Full Flow</p><span class="go">Open prototype <i aria-hidden="true">&#8599;</i></span></a>
+<a class="card" href="parivaar/" target="_blank" rel="noopener"><span class="tag">Apps</span><h2>Parivaar</h2><p>Family Safety App</p><span class="go">Open prototype <i aria-hidden="true">&#8599;</i></span></a>
+<a class="card" href="judge-dashboard/" target="_blank" rel="noopener"><span class="tag">Government</span><h2>Judge Dashboard</h2><p>Judge Dashboard Full Flow</p><span class="go">Open prototype <i aria-hidden="true">&#8599;</i></span></a>
+</div>
+<p class="note">Prototype only. Sample data, no live backend.</p>
+</div>
+<script>
+(function(){var r=document.documentElement,k='vkj-theme';try{var s=localStorage.getItem(k);if(s)r.setAttribute('data-theme',s)}catch(e){}
+document.getElementById('th').addEventListener('click',function(){var d=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');var n=d==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem(k,n)}catch(e){}});})();
+</script>
+<!-- protect:start -->
+<script>
+(function(){
+  /* Light deterrent only: stops the right-click menu and common save / view-source shortcuts. */
+  function editable(t){return t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));}
+  function block(e){if(!editable(e.target)){e.preventDefault();e.stopPropagation();return false;}}
+  window.addEventListener('contextmenu',block,true);
+  document.addEventListener('contextmenu',block,true);
+  document.oncontextmenu=block;
+  try{var s=document.createElement('style');s.textContent='img{-webkit-touch-callout:none}';document.head.appendChild(s);}catch(x){}
+  document.addEventListener('dragstart',function(e){if(e.target&&e.target.tagName==='IMG')e.preventDefault();});
+  document.addEventListener('keydown',function(e){
+    var k=(e.key||'').toLowerCase(),m=e.ctrlKey||e.metaKey;
+    if(e.key==='F12'||(m&&(k==='s'||k==='u'))||(m&&e.shiftKey&&(k==='i'||k==='j'||k==='c'))||(e.metaKey&&e.altKey&&(k==='i'||k==='u'||k==='j')))e.preventDefault();
+  });
+})();
+</script>
+<!-- protect:end -->
+</body>
+</html>
