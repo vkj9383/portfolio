@@ -1,0 +1,973 @@
+<!doctype html><html><head>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Parivaar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: a phone-shaped app (header, scrolling view, bottom tabs) centred on wide screens; SOS is the one loud red element. */
+:root{
+  --bg:#f1f4f7; --outer:#e3e8ed; --surface:#ffffff; --fg:#14202b; --muted:#566676; --line:#dbe2e9;
+  --accent:#0b6b6a; --accent-ink:#ffffff; --accent-soft:#dcf0ee;
+  --sos:#d3261f; --sos-ink:#ffffff; --sos-soft:#fde8e6;
+  --ok:#1b7a49; --ok-soft:#dff3e6; --warn:#9a5a00; --warn-soft:#fbefd6;
+  --map-bg:#e9eef2; --map-road:#ffffff; --map-block:#dde4ea; --map-park:#cfe8d5; --map-water:#bcdcf0; --map-text:#46586a;
+  --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --font-body:'DM Sans','Segoe UI',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e151b; --outer:#090e12; --surface:#16202a; --fg:#e8eef3; --muted:#93a4b3; --line:#26333f;
+  --accent:#4cc3bd; --accent-ink:#06201f; --accent-soft:#12302f;
+  --sos:#ff6b61; --sos-ink:#2a0805; --sos-soft:#3a1815;
+  --ok:#5fcf93; --ok-soft:#10301f; --warn:#f0b45a; --warn-soft:#33260f;
+  --map-bg:#18232d; --map-road:#2a3947; --map-block:#1f2c37; --map-park:#17362a; --map-water:#173a52; --map-text:#9fb2c2;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e151b; --outer:#090e12; --surface:#16202a; --fg:#e8eef3; --muted:#93a4b3; --line:#26333f;
+  --accent:#4cc3bd; --accent-ink:#06201f; --accent-soft:#12302f;
+  --sos:#ff6b61; --sos-ink:#2a0805; --sos-soft:#3a1815;
+  --ok:#5fcf93; --ok-soft:#10301f; --warn:#f0b45a; --warn-soft:#33260f;
+  --map-bg:#18232d; --map-road:#2a3947; --map-block:#1f2c37; --map-park:#17362a; --map-water:#173a52; --map-text:#9fb2c2;
+  color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--outer);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{height:100%;display:flex;flex-direction:column;max-width:460px;margin:0 auto;background:var(--bg);border-inline:1px solid var(--line);position:relative;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{font-family:var(--font-display);font-weight:700;font-size:20px;display:flex;align-items:center;gap:8px}
+.brand i{width:26px;height:26px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.top-r{display:flex;align-items:center;gap:8px}
+.icon-btn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface)}
+main{flex:1;overflow-y:auto;padding-block:16px 24px;min-height:0}
+main>*+*{margin-top:16px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding-top:6px;padding-bottom:6px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:11px;font-weight:500;color:var(--muted);border-radius:10px;position:relative}
+nav button[aria-current="page"]{color:var(--accent)}
+nav button[aria-current="page"]::after{content:"";position:absolute;top:-7px;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+.badge-dot{position:absolute;top:2px;right:calc(50% - 18px);min-width:16px;height:16px;border-radius:8px;background:var(--sos);color:var(--sos-ink);font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h3{font-size:16px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:12px}
+.row>.grow{flex:1;min-width:0}
+.sub{color:var(--muted);font-size:13px}
+.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec-h h2{font-size:18px}
+.link{color:var(--accent);font-weight:700;font-size:13px}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-family:var(--font-display);flex:none}
+.av.sm{width:28px;height:28px;font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.chip.blood{background:var(--sos-soft);color:var(--sos)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.mute{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.list>*+*{border-top:1px solid var(--line)}
+.list>*{padding-block:12px}
+.list>*:first-child{padding-top:0}.list>*:last-child{padding-bottom:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;font-weight:700;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:var(--surface);color:var(--fg);border:1px solid var(--line)}
+.btn.danger{background:var(--sos);color:var(--sos-ink)}
+.btn.block{width:100%}
+.btn.sm{height:34px;padding:0 12px;font-size:13px;border-radius:10px}
+.stack{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hero{background:var(--accent);color:var(--accent-ink);border-radius:18px;padding:16px}
+.hero h1{font-size:24px;line-height:1.15}
+.hero p{margin:6px 0 0;opacity:.9}
+.hero .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hero .pill{background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero .pill{background:rgba(0,0,0,.18)}}
+:root[data-theme="dark"] .hero .pill{background:rgba(0,0,0,.18)}
+.search{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:0 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.chips button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:500}
+.chips button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.doc{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.doc .ic{width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.doc.locked .ic{background:var(--bg);color:var(--muted)}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:14px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:.04em;font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{padding:9px 4px;font-size:13px;font-weight:500;background:var(--surface)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+/* SOS */
+.sos-wrap{display:grid;place-items:center;padding:8px 0 4px;text-align:center}
+.sos-btn{position:relative;width:176px;height:176px;border-radius:50%;background:var(--sos);color:var(--sos-ink);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 10px var(--sos-soft)}
+.sos-btn svg.ring{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);transform:rotate(-90deg);pointer-events:none}
+.sos-btn b{font-family:var(--font-display);font-size:38px;letter-spacing:.04em;display:block;line-height:1}
+.sos-btn span{font-size:12px;font-weight:700;opacity:.9}
+.sos-btn.holding{transform:scale(.97)}
+.pickers{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.pickers button{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;background:var(--surface);font-size:13px;font-weight:500}
+.pickers button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.bigblood{width:72px;height:72px;border-radius:18px;background:var(--sos-soft);color:var(--sos);display:grid;place-items:center;font-family:var(--font-display);font-weight:700;font-size:28px;flex:none}
+/* Map */
+.mapbox{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--map-bg)}
+.mapbox svg{display:block;width:100%;height:auto}
+.m-bg{fill:var(--map-bg)}.m-block{fill:var(--map-block)}.m-park{fill:var(--map-park)}.m-water{fill:var(--map-water)}
+.m-road{stroke:var(--map-road);fill:none;stroke-linecap:round}
+.m-txt{fill:var(--map-text);font-size:10px;font-weight:700;font-family:var(--font-body)}
+.m-fence{fill:none;stroke:var(--accent);stroke-dasharray:4 4;stroke-width:1.5}
+.pin{cursor:pointer;transition:transform 2.2s linear}
+.pin text{fill:#fff;font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central;font-family:var(--font-display);pointer-events:none}
+.toggle{position:relative;width:46px;height:28px;border-radius:14px;background:var(--line);flex:none;transition:background .15s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.toggle[aria-checked="true"]{background:var(--ok)}
+.toggle[aria-checked="true"]::after{transform:translateX(18px)}
+/* Chat */
+.chat{display:flex;flex-direction:column;height:100%;min-height:0}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-block:14px;min-height:0}
+.m{max-width:82%;display:flex;flex-direction:column;gap:2px}
+.m.me{align-self:flex-end;align-items:flex-end}
+.m .who{font-size:11px;color:var(--muted);font-weight:700}
+.bub{background:var(--surface);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:8px 12px;overflow-wrap:anywhere}
+.m.me .bub{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);border-radius:16px 16px 4px 16px}
+.m .t{font-size:11px;color:var(--muted)}
+.sysmsg{align-self:center;text-align:center;font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.sysmsg.sos{color:var(--sos);background:var(--sos-soft);border-color:transparent;font-weight:700}
+.attach{display:flex;align-items:center;gap:10px;min-width:210px;text-align:left}
+.cform{display:flex;gap:8px;align-items:center;padding-block:10px;border-top:1px solid var(--line);background:var(--surface)}
+.cform input{flex:1;min-width:0;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--bg);padding:0 16px}
+.send{width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.quick{display:flex;gap:8px;padding-block:8px;background:var(--surface)}
+/* sheet, lock, alarm */
+.sheet-bg{position:absolute;inset:0;background:rgba(10,18,26,.5);display:flex;align-items:flex-end;z-index:45}
+.sheet{width:100%;max-height:88%;overflow-y:auto;background:var(--surface);border-radius:20px 20px 0 0;padding-top:8px;padding-bottom:max(20px,env(safe-area-inset-bottom,0px))}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.sheet h2{font-size:20px}
+.sheet>.pad>*+*{margin-top:14px}
+label.f{display:grid;gap:6px;font-size:13px;font-weight:700}
+label.f input,label.f select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-weight:400;font-size:15px}
+.lock{position:absolute;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding-block:24px}
+.lock h1{font-size:28px}
+.who-grid{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:340px}
+.who-grid button{display:grid;gap:6px;justify-items:center;font-size:13px;font-weight:500;width:84px}
+.who-grid .av{width:56px;height:56px;font-size:20px}
+.dots{display:flex;gap:14px;justify-content:center}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted)}
+.dots i.on{background:var(--fg);border-color:var(--fg)}
+.keys{display:grid;grid-template-columns:repeat(3,68px);gap:12px;justify-content:center}
+.keys button{height:56px;border-radius:50%;background:var(--surface);border:1px solid var(--line);font-size:22px;font-family:var(--font-display);font-weight:500}
+.alarm{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;gap:14px;padding-block:max(20px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-bottom,0px));background:var(--sos);color:var(--sos-ink);overflow-y:auto}
+.alarm h1{font-size:30px;line-height:1.1}
+.alarm .panel{background:rgba(255,255,255,.16);border-radius:16px;padding:12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .alarm .panel{background:rgba(0,0,0,.16)}}
+:root[data-theme="dark"] .alarm .panel{background:rgba(0,0,0,.16)}
+.alarm .btn{background:var(--sos-ink);color:var(--sos)}
+.alarm .btn.ghost{background:transparent;color:var(--sos-ink);border:2px solid var(--sos-ink)}
+.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+.toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;z-index:60;max-width:88%;text-align:center}
+/* sign in */
+.lock{justify-content:flex-start;overflow-y:auto}
+.lock>:first-child{margin-top:auto}
+.lock>:last-child{margin-bottom:auto}
+.lock .f{width:100%}
+.phone-in{display:flex;align-items:center;height:52px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.phone-in>span{display:grid;place-items:center;height:100%;padding:0 14px;border-right:1px solid var(--line);color:var(--muted);font-weight:700}
+label.f .phone-in input{flex:1;min-width:0;height:100%;border:0;border-radius:0;background:transparent;padding:0 12px;font-size:18px;font-weight:500;letter-spacing:.04em}
+input.otp{width:100%;height:56px;border-radius:12px;border:1px solid var(--line);background:var(--bg);text-align:center;font-size:26px;letter-spacing:.4em;font-family:var(--font-display)}
+.demo{background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:8px 12px;font-size:13px}
+.link:disabled{color:var(--muted);cursor:default}
+/* lost phone and portal */
+.portal{position:absolute;inset:0;z-index:44;background:var(--bg);display:flex;flex-direction:column}
+.pbar{display:flex;align-items:center;gap:8px;padding-block:8px;padding-top:max(8px,env(safe-area-inset-top,0px));background:var(--surface);border-bottom:1px solid var(--line)}
+.pbar .url{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbody{flex:1;overflow-y:auto;padding-block:16px 24px;min-height:0}
+.pbody>*+*{margin-top:14px}
+.lostscr{position:absolute;inset:0;z-index:48;background:var(--fg);color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding-block:24px}
+.lostscr .btn{background:var(--bg);color:var(--fg)}
+.tl>div{display:flex;align-items:center;gap:10px;padding-block:8px;border-top:1px solid var(--line)}
+/* settings */
+.set-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.set-ic{width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.toggle:disabled{opacity:.6;cursor:default}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line);flex:none}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--fg)}
+.cd-n{font-family:var(--font-display);font-size:88px;font-weight:700;color:var(--sos);line-height:1.1}
+.wm{position:relative;height:120px;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden;display:grid;place-items:center}
+.wm::after{content:attr(data-wm);position:absolute;inset:0;display:grid;place-items:center;transform:rotate(-18deg);font-weight:700;font-size:15px;letter-spacing:.06em;color:var(--fg);opacity:.22;text-align:center;pointer-events:none}
+/* elder mode */
+.app{--t:1}
+.app.elder{--t:1.2;font-size:calc(15px*var(--t))}
+.app.elder.xl{--t:1.4}
+.app.elder .sub{font-size:calc(13px*var(--t))}
+.app.elder .chip{font-size:calc(12px*var(--t))}
+.app.elder .btn{min-height:calc(44px*var(--t));font-size:calc(15px*var(--t))}
+.app.elder .btn.sm{height:auto;min-height:calc(34px*var(--t)*1.1);font-size:calc(13px*var(--t))}
+.app.elder nav button{font-size:calc(11px*var(--t))}
+.app.elder .icon-btn{width:calc(38px*var(--t));height:calc(38px*var(--t))}
+.app.elder .sec-h h2{font-size:calc(18px*var(--t))}
+.app.elder .card h3{font-size:calc(16px*var(--t))}
+.app.elder .kv{font-size:calc(14px*var(--t))}
+.app.elder .seg button{font-size:calc(13px*var(--t))}
+.btn.big{height:auto;min-height:96px;font-size:28px;font-family:var(--font-display);border-radius:20px}
+.app.elder .btn.big{font-size:calc(22px*var(--t))}
+.bigrow{width:100%;text-align:left;min-height:72px}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}.pin{transition:none}}
+</style>
+
+<div class="app" id="app">
+  <header class="top pad">
+    <div class="brand"><i id="logo"></i>Parivaar</div>
+    <div class="top-r">
+      <span class="chip ok" id="encChip"></span>
+      <button class="icon-btn" data-act="tab" data-tab="settings" aria-label="Settings" id="setBtn"></button>
+      <button class="icon-btn" data-act="lock" aria-label="Lock app" id="lockBtn"></button>
+    </div>
+  </header>
+  <main class="pad" id="view"></main>
+  <nav class="pad" id="nav"></nav>
+  <div class="sheet-bg" id="sheetBg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+  <div class="lock pad" id="lock"></div>
+  <div class="alarm pad" id="alarm" hidden></div>
+  <div class="portal" id="portal" hidden></div>
+  <div class="lostscr pad" id="lost" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<script>
+const TODAY=new Date('2026-11-30T00:00:00');
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16h.01"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',send:'<path d="M4 12l16-8-6 16-3-7z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.2 10.8l6.6-3.6M8.2 13.2l6.6 3.6"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>'};
+const ic=(n,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+
+const M=[
+ {id:'vi',name:'Vishal',role:'admin',roleLabel:'Admin',prevRole:'adult',prevLabel:'Adult',blood:'B+',h:200,phone:'+91 98000 10001',place:'Office',x:300,y:225,bat:78,upd:0,allergies:'None known',cond:'None',meds:'None',doctor:'Dr. Mehta, 98000 20001'},
+ {id:'an',name:'Anita',role:'adult',roleLabel:'Adult',blood:'O+',h:335,phone:'+91 98000 10002',place:'Home',x:62,y:72,bat:54,upd:1,allergies:'Penicillin',cond:'Hypertension',meds:'Amlodipine 5 mg, mornings',doctor:'Dr. Mehta, 98000 20001'},
+ {id:'su',name:'Suresh',role:'adult',roleLabel:'Adult',blood:'A+',h:28,phone:'+91 98000 10003',place:'Market',x:112,y:228,bat:91,upd:0,allergies:'None known',cond:'Type 2 diabetes',meds:'Metformin 500 mg, twice daily',doctor:'Dr. Rao, 98000 20002'},
+ {id:'ri',name:'Riya',role:'member',roleLabel:'Member',blood:'B+',h:262,phone:'+91 98000 10004',place:'School',x:282,y:62,bat:33,upd:3,allergies:'Peanuts',cond:'Asthma',meds:'Reliever inhaler, as needed',doctor:'Dr. Mehta, 98000 20001'},
+ {id:'da',name:'Dadi',role:'member',roleLabel:'Member, elder',blood:'O-',h:150,phone:'+91 98000 10005',place:'Home',x:72,y:86,bat:62,upd:2,allergies:'Sulfa drugs',cond:'Arthritis',meds:'Calcium and Vitamin D',doctor:'Dr. Rao, 98000 20002'}
+];
+const mem=id=>M.find(m=>m.id===id);
+const col=m=>`hsl(${m.h} 52% 36%)`;
+const av=(m,c='')=>`<span class="av ${c}" style="background:${col(m)}">${m.name[0]}</span>`;
+
+const CATS=['Identity','Insurance','Medical','Vehicle','Property','Finance'];
+const S={user:null,tab:'home',cat:'All',person:'all',q:'',sel:'vi',mapSel:null,off:null,mute:false,
+ docs:[
+  {id:1,cat:'Identity',name:'Aadhaar card',holder:'vi',num:'1234 5678 4821',mask:'XXXX XXXX 4821',issuer:'UIDAI',access:'owner',owner:'vi'},
+  {id:2,cat:'Identity',name:'Aadhaar card',holder:'an',num:'2345 6789 1032',mask:'XXXX XXXX 1032',issuer:'UIDAI',access:'adults',owner:'an'},
+  {id:3,cat:'Identity',name:'Aadhaar card',holder:'da',num:'3456 7890 7745',mask:'XXXX XXXX 7745',issuer:'UIDAI',access:'adults',owner:'vi'},
+  {id:4,cat:'Identity',name:'PAN card',holder:'vi',num:'ABCDE1234F',mask:'XXXXX234F',issuer:'Income Tax Dept.',access:'owner',owner:'vi'},
+  {id:5,cat:'Identity',name:'Passport',holder:'vi',num:'Z1234567',mask:'XXXX567',issuer:'Passport Office',expiry:'2029-04-12',access:'adults',owner:'vi'},
+  {id:6,cat:'Insurance',name:'Family health insurance',holder:'vi',num:'P/181100/01/2026/003456',issuer:'Star Health (family floater, Rs 10,00,000)',expiry:'2026-12-18',access:'everyone',owner:'vi',note:'Cashless hospital list and claim helpline are attached to the policy PDF.'},
+  {id:7,cat:'Insurance',name:'Term life policy',holder:'vi',num:'TL-77210-4412',issuer:'LIC of India',expiry:'2046-03-01',access:'adults',owner:'vi'},
+  {id:8,cat:'Vehicle',name:'Car insurance',holder:'vi',num:'MH-CAR-2026-88123',issuer:'ICICI Lombard',expiry:'2027-03-02',access:'everyone',owner:'vi'},
+  {id:9,cat:'Vehicle',name:'Registration certificate (RC)',holder:'vi',num:'WB 02 AB 1234',issuer:'Regional Transport Office',access:'adults',owner:'vi'},
+  {id:10,cat:'Medical',name:'Vaccination record',holder:'ri',issuer:'Government immunisation card',access:'everyone',owner:'an'},
+  {id:11,cat:'Property',name:'Sale deed, family home',holder:'vi',issuer:'Sub-registrar office',access:'adults',owner:'vi'},
+  {id:12,cat:'Finance',name:'Fixed deposit certificate',holder:'an',num:'FD-00918273',issuer:'Savings bank',expiry:'2027-08-15',access:'adults',owner:'an'}
+ ],
+ msgs:[
+  {f:'an',t:'text',text:'Riya reached school. Her phone is at 33%, remind her to charge tonight.',time:'8:41 am'},
+  {f:'su',t:'text',text:'Will do. Picking up vegetables, back by 6.',time:'8:44 am'},
+  {f:'vi',t:'doc',doc:6,time:'9:02 am'},
+  {f:'da',t:'text',text:'Beta, is the insurance renewal done? The letter came again.',time:'9:10 am'}
+ ],
+ audit:[],alarm:null,pin:'',pickU:null};
+const ROLEACC={everyone:'Everyone',adults:'Adults only',owner:'Owner only'};
+const canView=(d,u)=>u.role==='admin'||d.owner===u.id||d.access==='everyone'||(d.access==='adults'&&u.role==='adult');
+const canEdit=(d,u)=>u.role==='admin'||d.owner===u.id;
+const daysLeft=d=>Math.round((new Date(d+'T00:00:00')-TODAY)/864e5);
+const fmt=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const nowT=()=>new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+const updTxt=m=>m.upd<1?'now':m.upd+' min ago';
+function expChip(d){ if(!d.expiry)return''; const n=daysLeft(d.expiry); if(n<0)return'<span class="chip warn">Expired</span>'; if(n<=60)return`<span class="chip warn">Renews in ${n} days</span>`; return`<span class="chip mute">Valid to ${fmt(d.expiry)}</span>`;}
+
+let toastT;
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600);}
+function openSheet(html){$('#sheet').innerHTML=`<div class="grab"></div><div class="pad">${html}</div>`;$('#sheetBg').hidden=false;}
+function closeSheet(){$('#sheetBg').hidden=true;if(cdI){clearInterval(cdI);cdI=null;}if(S.user)OTP=null;}
+function log(t){S.audit.unshift({t,time:nowT()});}
+
+/* ---------- shell ---------- */
+$('#logo').innerHTML=ic('users',16);
+$('#lockBtn').innerHTML=ic('lock',18);
+$('#encChip').innerHTML=ic('lock',12)+'Family only';
+const TABS=[['home','Home','home'],['vault','Vault','file'],['safety','Safety','shield'],['map','Map','pin'],['chat','Chat','chat']];
+function renderNav(){ $('#nav').innerHTML=TABS.map(([k,l,i])=>`<button data-act="tab" data-tab="${k}" ${S.tab===k?'aria-current="page"':''}>${ic(i,22)}${l}${k==='chat'&&S.unread?`<span class="badge-dot">${S.unread}</span>`:''}</button>`).join('');}
+function go(t){S.tab=t;if(t==='chat')S.unread=0;if(t==='settings')S.sp=null;render();$('#view').scrollTop=0;}
+function render(){const c0=CFG(),ap=$('#app');ap.classList.toggle('elder',!!(c0&&c0.elder.on));ap.classList.toggle('xl',!!(c0&&c0.elder.on&&c0.elder.size==='xl'));renderNav();const v=$('#view');v.style.paddingBottom='';v.innerHTML=({home:()=>(c0&&c0.elder.on&&c0.elder.simple)?vHomeElder():vHome(),vault:vVault,safety:vSafety,map:vMap,chat:vChat,settings:vSettings})[S.tab]();if(S.tab==='chat'){const m=$('#msgs');m.scrollTop=m.scrollHeight;}}
+
+/* ---------- home ---------- */
+function vHome(){
+ const u=S.user, others=M.length;
+ const rem=S.docs.filter(d=>d.expiry&&CFG().notif.exp&&canView(d,u)&&daysLeft(d.expiry)<=CFG().notif.expDays&&daysLeft(d.expiry)>=0).sort((a,b)=>daysLeft(a.expiry)-daysLeft(b.expiry));
+ return `
+ <section class="hero"><h1>Namaste, ${esc(u.name)}</h1><p>${others} of ${others} family members checked in safe today.</p>
+  <div class="pills"><span class="pill">${isSharing()?'Sharing location':'Location hidden'}</span><span class="pill">Blood group ${u.blood}</span><span class="pill">${esc(u.roleLabel)}</span></div></section>
+ ${S.off?offBanner():''}
+ ${!S.emails[u.id]?`<section class="card" style="border-color:var(--warn);background:var(--warn-soft)"><b>Add a recovery email</b><div class="sub" style="color:var(--fg)">If your phone and SIM are lost, you can still get sign-in codes by email.</div><button class="btn sm" style="margin-top:10px" data-act="acct">Add email</button></section>`:''}
+ <div class="two">
+  <button class="btn danger" data-act="tab" data-tab="safety">${ic('bell')}Emergency SOS</button>
+  <button class="btn ghost" data-act="tab" data-tab="map">${ic('pin')}Family map</button>
+ </div>
+ ${rem.length?`<section class="card"><h3>Coming up</h3><div class="list">${rem.map(d=>`<button class="row doc" data-act="doc" data-id="${d.id}"><span class="ic" style="width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--warn-soft);color:var(--warn)">${ic('bell')}</span><span class="grow"><b class="trunc" style="display:block">${esc(d.name)} renews</b><span class="sub">${fmt(d.expiry)}, ${daysLeft(d.expiry)} days left</span></span></button>`).join('')}</div></section>`:''}
+ <section class="card"><div class="sec-h" style="margin-bottom:10px"><h3 style="margin:0">Family circle</h3><button class="link" data-act="members">All members</button></div><div class="list">${M.map(m=>`<div class="row">${av(m)}<div class="grow"><b>${esc(m.name)}</b> <span class="chip blood">${esc(bd(m))}</span><div class="sub trunc">${esc(m.roleLabel)} · ${esc(m.place)} · ${m.bat}%</div></div><button class="icon-btn" data-act="call" data-id="${m.id}" aria-label="Call ${esc(m.name)}">${ic('phone',18)}</button></div>`).join('')}</div></section>
+ <section class="card"><h3>Who can get in</h3>
+  <p class="sub" style="margin:0 0 12px">Only people approved by the admin can open this app. Adults see adult documents, members see what is shared with everyone, and every opening of a sensitive number is logged.</p>
+  <div class="stack"><button class="btn sm" data-act="members">${ic('users',16)}Members and admins</button><div class="two"><button class="btn ghost sm" data-act="invite">${ic('plus',16)}Invite member</button><button class="btn ghost sm" data-act="audit">${ic('eye',16)}Access log</button></div></div></section>`;
+}
+
+/* ---------- vault ---------- */
+function docRow(d){
+ const u=S.user, ok=canView(d,u), h=mem(d.holder);
+ return `<button class="doc ${ok?'':'locked'}" data-act="doc" data-id="${d.id}"><span class="ic">${ic(ok?'file':'lock')}</span><span class="grow" style="flex:1;min-width:0"><b class="trunc" style="display:block">${ok?esc(d.name):'Restricted document'}</b><span class="sub trunc" style="display:block">${ok?esc(h.name)+' · '+esc(d.cat):esc(d.cat)+' · ask '+esc(mem(d.owner).name)}</span></span>${ok?expChip(d):'<span class="chip mute">Locked</span>'}</button>`;
+}
+function docList(){
+ const q=S.q.toLowerCase();
+ const arr=S.docs.filter(d=>(S.cat==='All'||d.cat===S.cat)&&(S.person==='all'||d.holder===S.person)&&(!q||(d.name+' '+mem(d.holder).name+' '+d.cat).toLowerCase().includes(q)||!canView(d,S.user)&&false));
+ return arr.length?`<div class="list">${arr.map(docRow).join('')}</div>`:'<p class="sub">No documents match. Try another category.</p>';
+}
+function vVault(){
+ return `<div class="sec-h"><h2>Document vault</h2><button class="btn sm" data-act="addDoc">${ic('plus',16)}Add</button></div>
+ <input class="search" id="q" type="search" placeholder="Search name, person or type" value="${esc(S.q)}" aria-label="Search documents">
+ <div><label class="f" for="who">Whose document?<select id="who" style="height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:0 12px;font-weight:500;font-size:15px"><option value="all" ${S.person==='all'?'selected':''}>All family members</option>${M.map(m=>`<option value="${m.id}" ${S.person===m.id?'selected':''}>${esc(m.name)}${m.id===S.user.id?' (You)':''} · ${S.docs.filter(d=>d.holder===m.id).length}</option>`).join('')}</select></label>${S.person!=='all'?`<button class="link" style="margin-top:4px" data-act="medId" data-id="${S.person}">${esc(mem(S.person).name)}'s medical ID, blood group and contacts</button>`:''}</div>
+ <div class="chips">${['All',...CATS].map(c=>`<button data-act="cat" data-cat="${c}" aria-pressed="${S.cat===c}">${c}</button>`).join('')}</div>
+ <section class="card" id="docList">${docList()}</section>
+ <p class="sub" style="text-align:center">Files are encrypted before upload. Outsiders cannot see this list.</p>`;
+}
+function docSheet(id){
+ const d=S.docs.find(x=>x.id==id), u=S.user, h=mem(d.holder);
+ if(!canView(d,u)) return openSheet(`<h2>Restricted document</h2><p class="sub">${esc(d.cat)} · set to ${ROLEACC[d.access].toLowerCase()} by ${esc(mem(d.owner).name)}.</p><button class="btn block" data-act="req" data-id="${d.id}">Request access from ${esc(mem(d.owner).name)}</button>`);
+ const shown=S.revealed===d.id;
+ openSheet(`<div class="row"><span class="doc" style="width:auto"><span class="ic">${ic('file')}</span></span><div class="grow"><h2>${esc(d.name)}</h2><div class="sub">${esc(h.name)} · ${esc(d.cat)}</div></div><button class="icon-btn" data-act="closeSheet" aria-label="Close">${ic('x',18)}</button></div>
+ <dl class="kv" style="margin:0">
+  ${d.num?`<dt>Number</dt><dd><span class="mono" id="numv">${esc(shown?d.num:(d.mask||d.num.replace(/.(?=.{4})/g,'X')))}</span> <button class="link" data-act="reveal" data-id="${d.id}">${shown?'Hide':'Reveal'}</button></dd>`:''}
+  <dt>Issued by</dt><dd>${esc(d.issuer||'Not added')}</dd>
+  ${d.expiry?`<dt>${d.cat==='Insurance'?'Renewal':'Valid until'}</dt><dd>${fmt(d.expiry)} ${expChip(d)}</dd>`:''}
+  <dt>File</dt><dd>${d.file?esc(d.file):'Scan attached (PDF, 1.2 MB)'}</dd>
+  ${d.note?`<dt>Note</dt><dd>${esc(d.note)}</dd>`:''}
+ </dl>
+ ${docPreview(d)}
+ <div><b style="font-size:13px">Who can view</b>
+  ${canEdit(d,u)?`<div class="seg" style="margin-top:8px">${Object.entries(ROLEACC).map(([k,l])=>`<button data-act="acc" data-id="${d.id}" data-lv="${k}" aria-pressed="${d.access===k}">${l}</button>`).join('')}</div>`:`<div style="margin-top:8px"><span class="chip">${ROLEACC[d.access]}</span></div>`}
+ </div>
+ <div class="two"><button class="btn ghost" data-act="shareDoc" data-id="${d.id}">${ic('share',18)}Send in chat</button><button class="btn ghost" data-act="dl" data-id="${d.id}">Download copy</button></div>`);
+}
+function addDocSheet(){
+ openSheet(`<div class="row"><h2 class="grow">Add document</h2><button class="icon-btn" data-act="closeSheet" aria-label="Close">${ic('x',18)}</button></div>
+ <form id="docForm" class="stack">
+  <label class="f">Document name<input id="dn" required placeholder="e.g. Driving licence"></label>
+  <label class="f">Category<select id="dc">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></label>
+  <label class="f">Belongs to<select id="dh">${M.map(m=>`<option value="${m.id}" ${m.id===S.user.id?'selected':''}>${m.name}</option>`).join('')}</select></label>
+  <label class="f">Who can view<select id="da">${Object.entries(ROLEACC).map(([k,l])=>`<option value="${k}" ${k==='adults'?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="f">Scan or photo<input id="df" type="file" accept="image/*,application/pdf" style="padding-top:9px"></label>
+  <button class="btn block" type="submit">Save to vault</button>
+ </form>`);
+}
+
+/* ---------- safety ---------- */
+const CIRC=2*Math.PI*92;
+function vSafety(){
+ const m=mem(S.sel);
+ return `<section class="card sos-wrap" style="padding:18px 14px"><button class="sos-btn" id="sosBtn" aria-label="Emergency SOS, ${sosTapMode()?'tap once':'press and hold for '+CFG().sos.hold+' seconds'}">
+   <svg class="ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="var(--sos)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" id="sosRing"/></svg>
+   <span><b>SOS</b><span>${sosTapMode()?'Tap once':'Hold '+CFG().sos.hold+' seconds'}</span></span></button>
+   <p class="sub" style="margin:16px 0 8px;max-width:30ch">Rings every family phone with a siren and sends your live location.</p>
+   <button class="link" data-act="sosKey">Can't hold? Send with two taps</button></section>
+ <section class="card"><h3>Medical ID</h3>
+  <div class="pickers">${M.map(x=>`<button data-act="sel" data-id="${x.id}" aria-pressed="${S.sel===x.id}">${av(x,'sm')}${esc(x.name)}</button>`).join('')}</div>
+  <div class="row" style="margin:10px 0 12px"><div class="bigblood">${vis(m,'blood')?m.blood:'?'}</div><div class="grow"><b style="font-size:17px">${esc(m.name)}</b><div class="sub">Blood group ${esc(bd(m))}</div><div class="sub">${esc(ph(m))}</div></div></div>
+  <dl class="kv" style="margin:0"><dt>Allergies</dt><dd>${esc(m.allergies)}</dd><dt>Conditions</dt><dd>${esc(m.cond)}</dd><dt>Medicines</dt><dd>${esc(m.meds)}</dd><dt>Family doctor</dt><dd>${esc(m.doctor)}</dd><dt>Insurance</dt><dd><button class="link" data-act="doc" data-id="6">Family health policy</button></dd></dl></section>
+ <section class="card"><h3>Emergency contacts</h3><div class="list">
+  ${[['Ambulance','108'],['Police','112'],['Fire','101']].map(([n,v])=>`<div class="row"><div class="grow"><b>${n}</b></div><a class="chip blood" href="tel:${v}" style="font-size:14px">${v}</a></div>`).join('')}
+  ${M.filter(x=>x.id!==S.user.id).slice(0,3).map(x=>`<div class="row">${av(x,'sm')}<div class="grow"><b>${esc(x.name)}</b><div class="sub">${esc(x.phone)}</div></div><button class="btn ghost sm" data-act="call" data-id="${x.id}">Call</button></div>`).join('')}
+ </div></section>
+ <section class="card"><h3>Try the other side</h3><p class="sub" style="margin:0 0 10px">See what a family member sees when someone else raises an alarm.</p><button class="btn ghost block" data-act="simIn">Demo: Riya sends an SOS</button></section>`;
+}
+let hold=null;
+function holdStart(e){const b=e.target.closest('#sosBtn');if(!b)return;e.preventDefault();if(sosTapMode()){countdown();return;}const r=$('#sosRing'),t0=performance.now();b.classList.add('holding');
+ const f=t=>{const p=Math.min(1,(t-t0)/(CFG().sos.hold*1000));r.style.strokeDashoffset=CIRC*(1-p);if(p>=1){holdEnd();CFG().sos.cd?countdown():startSOS();return;}hold.raf=requestAnimationFrame(f);};
+ hold={raf:requestAnimationFrame(f)};}
+function holdEnd(){if(!hold)return;cancelAnimationFrame(hold.raf);hold=null;const r=$('#sosRing'),b=$('#sosBtn');if(r)r.style.strokeDashoffset=CIRC;if(b)b.classList.remove('holding');}
+document.addEventListener('pointerdown',holdStart);
+['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,holdEnd));
+
+/* alarm */
+let aT=[],aI=null,au=null,sir=null;
+function siren(on){try{if(on&&!S.mute){au=au||new(window.AudioContext||window.webkitAudioContext)();const o=au.createOscillator(),g=au.createGain();o.type='sawtooth';o.frequency.value=880;g.gain.value=.03;o.connect(g);g.connect(au.destination);o.start();let up=false;const iv=setInterval(()=>{o.frequency.setValueAtTime(up?880:620,au.currentTime);up=!up;},450);sir={o,iv};}else if(sir){clearInterval(sir.iv);sir.o.stop();sir=null;}}catch(e){}}
+function vib(){try{navigator.vibrate&&navigator.vibrate([300,150,300,150,600]);}catch(e){}}
+const STAT=['Sent','Delivered','Seen','On the way'];
+function startSOS(){
+ const u=S.user,wasOff=!!S.off;if(wasOff){S.off=null;log(u.name+'\'s location turned on by SOS');}S.alarm={dir:'out',wasOff,from:u.id,t0:Date.now(),st:Object.fromEntries(sosTargets(u).map(m=>[m.id,0]))};
+ log(`${u.name} raised an SOS`);addMsg({f:u.id,t:'sys',sos:1,text:`${u.name} raised an SOS. Live location shared.`});
+ renderAlarm();siren(true);vib();
+ const ids=Object.keys(S.alarm.st);
+ ids.forEach((id,i)=>{aT.push(setTimeout(()=>step(id,1),900+i*500));aT.push(setTimeout(()=>step(id,2),2600+i*900));});
+ [ids[0],ids[1]].filter(Boolean).forEach((id,i)=>aT.push(setTimeout(()=>step(id,3),6000+i*2500)));
+}
+function step(id,n){if(!S.alarm||S.alarm.dir!=='out')return;S.alarm.st[id]=Math.max(S.alarm.st[id],n);if(n===3)addMsg({f:id,t:'text',text:'I am on my way. Stay where you are.'});renderAlarm();}
+function simIn(){const m=mem('ri');S.alarm={dir:'in',from:'ri',t0:Date.now(),resp:''};log('Riya raised an SOS');addMsg({f:'ri',t:'sys',sos:1,text:'Riya raised an SOS.'});renderAlarm();siren(true);vib();}
+function renderAlarm(){
+ const a=S.alarm,el=$('#alarm');if(!a){el.hidden=true;return;}
+ el.hidden=false;const f=mem(a.from);
+ if(a.dir==='out'){
+  el.innerHTML=`<div class="row"><div class="grow"><div class="sub pulse" style="color:inherit;font-weight:700">ALARM ACTIVE <span id="el">0:00</span></div><h1>SOS sent to ${Object.keys(a.st).length} family members</h1></div></div>
+  <div class="panel"><b>Live location is on</b><div style="opacity:.9">${a.wasOff?'Your location was hidden, so SOS turned it on. ':''}You are at ${esc(f.place)}. Battery ${f.bat}%.</div></div>
+  <div class="panel list" style="--line:rgba(255,255,255,.25)">${Object.entries(a.st).map(([id,s])=>{const m=mem(id);return`<div class="row">${av(m,'sm')}<div class="grow"><b>${esc(m.name)}</b></div><span style="font-weight:700">${STAT[s]}</span></div>`}).join('')}</div>
+  ${S.sets[a.from].sos.ext.length?`<div class="panel">SMS with your location link sent to ${S.sets[a.from].sos.ext.map(x=>esc(x.n)).join(', ')}</div>`:''}
+  <div class="stack" style="margin-top:auto"><div class="two"><a class="btn" href="tel:112" style="text-decoration:none">Call 112</a><button class="btn ghost" data-act="mute">${S.mute?'Unmute siren':'Mute siren'}</button></div>
+  <button class="btn ghost" data-act="safe">I am safe, cancel alarm</button></div>`;
+ } else {
+  el.innerHTML=`<div><div class="sub pulse" style="color:inherit;font-weight:700">INCOMING ALARM <span id="el">0:00</span></div><h1>${esc(f.name)} needs help</h1></div>
+  <div class="panel"><div class="row">${av(f)}<div class="grow"><b>Last seen at ${esc(f.place)}</b><div style="opacity:.9">Battery ${f.bat}% · updated just now</div></div></div></div>
+  ${a.resp?`<div class="panel"><b>${esc(a.resp)}</b></div>`:''}
+  <div class="stack" style="margin-top:auto"><button class="btn" data-act="omw">I am on my way</button><div class="two"><button class="btn ghost" data-act="call" data-id="${f.id}">Call ${esc(f.name)}</button><button class="btn ghost" data-act="seeMap">See on map</button></div><button class="btn ghost" data-act="mute">${S.mute?'Unmute siren':'Mute siren'}</button><button class="btn ghost" data-act="dismiss">Dismiss</button></div>`;
+ }
+ clearInterval(aI);aI=setInterval(()=>{const e=$('#el');if(!e||!S.alarm)return;const s=Math.floor((Date.now()-S.alarm.t0)/1000);e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');},1000);
+}
+function endAlarm(){aT.forEach(clearTimeout);aT=[];clearInterval(aI);siren(false);S.alarm=null;$('#alarm').hidden=true;}
+
+/* ---------- map ---------- */
+const PLACES=[['Home',62,78],['School',282,50],['Office',300,238],['Market',112,240]];
+function pinSvg(m){const me=m.id===S.user.id;return `<g class="pin" id="pin-${m.id}" data-act="pinSel" data-id="${m.id}" opacity="${me&&S.off?.35:1}" transform="translate(${m.x} ${m.y})" tabindex="0" role="button" aria-label="${esc(m.name)}, ${esc(m.place)}">${me?'<circle r="22" fill="var(--accent)" opacity=".18"/>':''}<circle r="15" fill="${col(m)}" stroke="#fff" stroke-width="2.5"/><text>${m.name[0]}</text></g>`;}
+function vMap(){
+ const u=S.user,sel=mem(S.mapSel||u.id);
+ return `<div class="sec-h"><h2>Family map</h2><span class="chip ${isSharing()?'ok':'warn'}">${isSharing()?'Live':'Hidden'}</span></div>
+ <div class="mapbox"><svg viewBox="0 0 360 290" role="img" aria-label="Map showing where each family member is">
+  <rect class="m-bg" width="360" height="290"/>
+  <rect class="m-block" x="10" y="10" width="80" height="55" rx="6"/><rect class="m-block" x="110" y="110" width="60" height="50" rx="6"/><rect class="m-block" x="200" y="190" width="70" height="60" rx="6"/><rect class="m-block" x="10" y="190" width="70" height="50" rx="6"/>
+  <rect class="m-park" x="150" y="14" width="90" height="62" rx="10"/>
+  <path class="m-water" d="M-10 150 C70 125 140 185 230 148 S340 118 380 134 L380 160 C340 146 262 176 230 174 S70 166 -10 180Z"/>
+  <g class="m-road" stroke-width="9"><path d="M0 100H360"/><path d="M180 0V290"/><path d="M100 0V100"/><path d="M270 100V290"/><path d="M0 262H360"/></g>
+  <circle class="m-fence" cx="62" cy="78" r="38"/>
+  ${PLACES.map(([n,x,y])=>`<text class="m-txt" x="${x}" y="${y+(n==='Home'?42:32)}" text-anchor="middle">${n}</text>`).join('')}
+  ${M.map(pinSvg).join('')}</svg></div>
+ <section class="card" id="selCard">${selCard(sel)}</section>
+ ${shareCard()}
+ <section class="card"><h3>Everyone</h3><div class="list" id="mapList">${mapList()}</div></section>
+ <p class="sub" style="text-align:center">Alerts when someone arrives at or leaves Home, School or Office.</p>`;
+}
+function selCard(m){return `<div class="row">${av(m)}<div class="grow"><b>${esc(m.name)}</b><div class="sub">${esc(locLine(m))} · ${m.id===S.user.id&&CFG().loc.hideBat?'battery hidden from family':m.bat+'% battery'}${m.id===S.user.id&&S.off?'':' · '+updTxt(m)}</div></div><button class="btn ghost sm" data-act="call" data-id="${m.id}">Call</button></div>`;}
+function mapList(){return M.map(m=>`<button class="row" style="width:100%;text-align:left" data-act="pinSel" data-id="${m.id}">${av(m,'sm')}<span class="grow"><b>${esc(m.name)}</b></span><span class="sub">${esc(locLine(m))}${m.id===S.user.id&&S.off?'':' · '+updTxt(m)}</span></button>`).join('');}
+setInterval(()=>{
+ M.forEach(m=>{ if(m.id===S.user?.id&&S.off)return; const bx=PLACES.find(p=>p[0]===m.place);const bx0=bx?bx[1]:m.x,by0=bx?bx[2]:m.y; m.x=Math.max(20,Math.min(340,m.x+(Math.random()-.5)*10+(bx0-m.x)*.1)); m.y=Math.max(20,Math.min(270,m.y+(Math.random()-.5)*10+(by0-m.y)*.1)); m.upd=Math.random()<.5?0:m.upd;});
+ if(S.tab==='map'&&S.user){M.forEach(m=>{const p=$('#pin-'+m.id);if(p)p.setAttribute('transform',`translate(${m.x.toFixed(1)} ${m.y.toFixed(1)})`);});const l=$('#mapList');if(l)l.innerHTML=mapList();}
+},2400);
+setInterval(()=>{M.forEach(m=>m.upd=Math.min(m.upd+1,9));},60000);
+
+/* ---------- chat ---------- */
+function msgHtml(x){
+ const u=S.user;
+ if(x.t==='sys')return`<div class="sysmsg ${x.sos?'sos':''}">${esc(x.text)}</div>`;
+ const me=x.f===u.id,m=mem(x.f);let body='';
+ if(x.t==='text')body=`<div class="bub">${esc(x.text)}</div>`;
+ if(x.t==='loc')body=`<button class="bub attach" data-act="seeMap">${ic('pin')}<span><b>Live location</b><br><span style="opacity:.8;font-size:12px">${esc(m.place)} · tap to open map</span></span></button>`;
+ if(x.t==='doc'){const d=S.docs.find(z=>z.id===x.doc);body=`<button class="bub attach" data-act="doc" data-id="${d.id}">${ic('file')}<span><b>${esc(d.name)}</b><br><span style="opacity:.8;font-size:12px">${canView(d,u)?esc(ROLEACC[d.access]):'Restricted'} · tap to open</span></span></button>`;}
+ return `<div class="m ${me?'me':''}">${me?'':`<span class="who">${esc(m.name)}</span>`}${body}<span class="t">${x.time}</span></div>`;
+}
+function vChat(){
+ const v=$('#view');v.style.paddingBottom='0';
+ return `<div class="chat" style="margin:-16px 0 0;height:calc(100% + 16px)"><div class="sec-h" style="padding-top:16px"><h2>Family group</h2><span class="sub">${M.length} members</span></div>
+ <div class="msgs" id="msgs">${S.msgs.map(msgHtml).join('')}</div>
+ <div class="quick"><button class="chip" data-act="qLoc">${ic('pin',14)}Share location</button><button class="chip" data-act="qDoc">${ic('file',14)}Send document</button></div>
+ <form class="cform" id="chatForm"><input id="ci" autocomplete="off" placeholder="Message the family" aria-label="Message"><button class="send" aria-label="Send">${ic('send',20)}</button></form></div>`;
+}
+function addMsg(x){x.time=x.time||nowT();S.msgs.push(x);if(S.tab==='chat'){const m=$('#msgs');if(m){m.insertAdjacentHTML('beforeend',msgHtml(x));m.scrollTop=m.scrollHeight;}}else if(x.f!==S.user?.id&&(!CFG()||CFG().notif.chat)){S.unread=(S.unread||0)+1;renderNav();}}
+const REPLY=['Okay, noted.','Got it, thanks.','Will check and tell you.','Sending a photo in a bit.','Reached safely.'];
+function autoReply(){const o=M.filter(m=>m.id!==S.user.id);const f=o[Math.floor(Math.random()*o.length)];setTimeout(()=>addMsg({f:f.id,t:'text',text:REPLY[Math.floor(Math.random()*REPLY.length)]}),1400);}
+
+/* ---------- lock ---------- */
+function renderLock(){$('#app').classList.remove('elder','xl');
+ const el=$('#lock'),a=S.auth;
+ const brand=`<div class="brand" style="font-size:26px"><i style="width:36px;height:36px;border-radius:11px">${ic('users',20)}</i>Parivaar</div>`;
+ const emerg=S.dev.lockMed?`<button class="btn ghost sm" data-act="lockMed">${ic('shield',16)}Emergency info</button>`:'';
+ const W='width:100%;max-width:340px;text-align:left';
+ if(a.step==='phone'){const mode=a.idMode||'phone';
+  el.innerHTML=`${brand}<div><h1>${mode==='mail'?'Sign in with your email':'Sign in with your mobile number'}</h1><p class="sub" style="margin:8px auto 0;max-width:32ch">${mode==='mail'?'Use the recovery email you verified in Settings. We email you a one-time code. Lost your SIM? This is your way in.':'Only numbers added by a family admin can sign in. We send you a one-time code.'}</p></div>
+  <div class="stack" style="${W}">${idSeg('lock',mode)}</div>
+  <form id="phoneForm" class="stack" style="${W}">${idField(mode,'phIn')}<p class="sub" id="phErr" role="alert" style="margin:0;color:var(--sos)" hidden></p><button class="btn block" type="submit">Send code</button></form>
+  <div class="stack" style="${W}">${idChips(mode,'fillNum')}</div><button class="link" data-act="portalOpen">Lost your phone? Manage devices on the web</button>${emerg}`;return;}
+ if(a.step==='method'){
+  el.innerHTML=`${brand}<div><h1>${a.purpose==='reset'?'Reset your PIN':'Where should we send your code?'}</h1><p class="sub" style="margin:8px auto 0;max-width:32ch">Lost your SIM? Choose email.</p></div><div class="stack" style="${W}">${methodButtons(a.id,'sendVia')}<button class="link" data-act="authBack" style="justify-self:start">Back</button></div>`;return;}
+ if(a.step==='otp'||a.step==='mailotp'){
+  const T=a.purpose==='reset'?'Reset your PIN':(a.step==='mailotp'?'Check your email':'Check your messages');
+  el.innerHTML=`${brand}<div><h1>${T}</h1></div><div class="stack" style="${W}">${otpMarkup()}<button class="link" data-act="otpOther" style="justify-self:start">Did not get it? Try another way</button><button class="link" data-act="authBack" style="justify-self:start">Back</button></div>`;return;}
+ const m=mem(a.id);
+ if(a.step==='pin'){
+  el.innerHTML=`${av(m)}<div><h1>Welcome back, ${esc(m.name)}</h1><p class="sub" id="pinMsg" style="margin:6px 0 0">Enter your 4-digit PIN</p></div>${dotsM()}${keypad('authBack','Use another number','Switch')}<div class="stack" style="justify-items:center"><button class="link" data-act="forgotPin">Forgot PIN?</button>${emerg}<p class="sub" style="margin:0">Demo PIN for every member: 1234</p></div>`;return;}
+ const first=a.step==='newpin';
+ el.innerHTML=`${av(m)}<div><h1>${first?'Create a new PIN':'Confirm your PIN'}</h1><p class="sub" id="pinMsg" style="margin:6px auto 0;max-width:30ch">${first?'Choose 4 digits only you know. Not even a family admin can see or reset it.':'Enter the same 4 digits again'}</p></div>${dotsM()}${keypad('authBack','Cancel','Cancel')}`;
+}
+const dotsM=()=>`<div class="dots" aria-label="${S.pin.length} of 4 digits entered">${[0,1,2,3].map(i=>`<i class="${i<S.pin.length?'on':''}"></i>`).join('')}</div>`;
+const keypad=(act,label,txt)=>`<div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="key" data-k="${n}">${n}</button>`).join('')}<button data-act="${act}" aria-label="${label}" style="font-size:14px">${txt}</button><button data-act="key" data-k="0">0</button><button data-act="del" aria-label="Delete digit">${ic('x',20)}</button></div>`;
+const pinMsg=t=>{const e=$('#pinMsg');if(e){e.textContent=t;e.style.color='var(--sos)';}};
+function key(k){const a=S.auth;if(S.pin.length>=4)return;S.pin+=k;renderLock();if(S.pin.length<4)return;
+ setTimeout(()=>{const p=S.pin;S.pin='';
+  if(a.step==='pin'){
+   if(p===S.pins[a.id]){loginAs(a.id);return;}
+   S.pinTries=(S.pinTries||0)+1;renderLock();
+   if(S.pinTries>=5){S.pinTries=0;pinMsg('Too many tries. Reset your PIN with a code.');setTimeout(()=>{if(!S.user)act('forgotPin',{});},1200);}else pinMsg('Wrong PIN. Try again.');
+  }else if(a.step==='newpin'){
+   if(weakPin(p)){renderLock();pinMsg('Too easy to guess. Pick another PIN.');}else{S.auth={step:'confirmpin',id:a.id,first:p};renderLock();}
+  }else if(a.step==='confirmpin'){
+   if(p===a.first){S.pins[a.id]=p;log(mem(a.id).name+' set a new PIN');toast('PIN saved');loginAs(a.id,'signed in after resetting PIN');}
+   else{S.auth={step:'newpin',id:a.id};renderLock();pinMsg('The PINs did not match. Start again.');}
+  }},160);}
+function loginAs(id,how){S.user=mem(id);S.last=id;S.pin='';S.pinTries=0;S.auth={step:'pin',id};OTP=null;$('#lock').hidden=true;$('#lock').innerHTML='';log(S.user.name+' '+(how||'opened the app'));go('home');}
+
+/* ---------- OTP, recovery and account ---------- */
+S.pins=Object.fromEntries(M.map(m=>[m.id,'1234']));
+S.emails={vi:'vishal@example.com',an:'anita@example.com'};
+S.auth={step:'phone'};S.flow=null;
+let OTP=null;
+const digits=s=>String(s).replace(/\D/g,'').slice(-10);
+const fmtPh=d=>'+91 '+d.slice(0,5)+' '+d.slice(5);
+const maskPh=p=>{const d=digits(p);return '+91 '+d.slice(0,2)+'••• ••'+d.slice(-3);};
+const maskMail=e=>{const x=e.split('@');return x[0][0]+'•••@'+x[1];};
+const byPhone=d=>M.find(m=>digits(m.phone)===d);
+const weakPin=p=>/^(\d)\1{3}$/.test(p)||['0123','1234','2345','3456','4567','5678','6789','3210','4321','5432','6543','7654','8765','9876'].includes(p);
+function sendOtp(dest,onOk,rerender){OTP={dest,onOk,rerender,tries:0,code:String(Math.floor(100000+Math.random()*900000)),resendAt:Date.now()+30000};}
+function otpMarkup(){const o=OTP,sec=Math.max(0,Math.ceil((o.resendAt-Date.now())/1000));
+ return `<p class="sub" style="margin:0">Enter the 6-digit code sent to <b style="color:var(--fg)">${esc(o.dest)}</b></p>
+ <form id="otpForm" class="stack"><input id="otpIn" class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······" aria-label="6-digit code" required><p class="sub" id="otpErr" role="alert" style="margin:0;color:var(--sos)" hidden></p><button class="btn block" type="submit">Verify</button></form>
+ <div class="demo">Demo only: your code is <b class="mono">${o.code}</b>. The real app sends it by SMS or email.</div>
+ <button class="link" id="rsBtn" data-act="otpResend" style="justify-self:start" ${sec?'disabled':''}>${sec?'Resend code in '+sec+'s':'Resend code'}</button>`;}
+setInterval(()=>{const b=$('#rsBtn');if(!b||!OTP)return;const s=Math.max(0,Math.ceil((OTP.resendAt-Date.now())/1000));b.disabled=s>0;b.textContent=s?'Resend code in '+s+'s':'Resend code';},1000);
+function otpVerify(f){const o=OTP,er=f.querySelector('#otpErr'),inp=f.querySelector('#otpIn'),v=inp.value.trim();
+ const bad=t=>{er.textContent=t;er.hidden=false;inp.value='';};
+ if(o.tries>=3){o.resendAt=Math.min(o.resendAt,Date.now());bad('Too many wrong codes. Request a new code.');return;}
+ if(v===o.code){OTP=null;o.onOk();return;}
+ o.tries++;bad(o.tries>=3?'Too many wrong codes. Request a new code.':`That code is not right. ${3-o.tries} ${3-o.tries===1?'try':'tries'} left.`);}
+const authErr=t=>{const e=$('#phErr');e.textContent=t;e.hidden=false;$('#phIn').focus();};
+
+const idSeg=(scope,mode)=>`<div class="seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Sign in with">${[['phone','Mobile number'],['mail','Email']].map(([v,l])=>`<button type="button" data-act="idMode" data-scope="${scope}" data-v="${v}" aria-pressed="${mode===v}">${l}</button>`).join('')}</div>`;
+const idField=(mode,id)=>mode==='mail'?`<label class="f" for="${id}">Email address<input id="${id}" type="email" autocomplete="email" placeholder="name@example.com" required></label>`:`<label class="f" for="${id}">Mobile number<span class="phone-in"><span>+91</span><input id="${id}" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="12" placeholder="98000 10001" required></span></label>`;
+const idChips=(mode,act)=>{const L=mode==='mail'?M.filter(m=>S.emails[m.id]):M;return `<span class="sub">${mode==='mail'?'Demo emails (only Vishal and Anita have one)':'Demo numbers'}, tap to fill</span><div class="pickers" style="flex-wrap:wrap">${L.map(m=>`<button data-act="${act}" data-id="${m.id}">${av(m,'sm')}${esc(m.name)}</button>`).join('')}</div>`;};
+const byEmail=e=>M.find(m=>(S.emails[m.id]||'').toLowerCase()===String(e).trim().toLowerCase());
+function methodButtons(uid,act){const m=mem(uid),e=S.emails[uid];
+ const row=(ico,t,dest,k)=>`<button class="card set-row" data-act="${act}" data-m="${k}">${sIc(ico)}<span style="flex:1;min-width:0"><b>${t}</b><span class="sub trunc" style="display:block">${esc(dest)}</span></span><span style="color:var(--muted)">${chev}</span></button>`;
+ return row('phone','Text message',maskPh(m.phone),'sms')+(e?row('mail','Email',maskMail(e),'mail'):`<div class="card"><b>Email is not set up</b><p class="sub" style="margin:4px 0 0">Add a recovery email in Settings next time. If your SIM is lost, ask a family admin for help or get a replacement SIM from your operator.</p></div>`);}
+function pAccount(){const m=S.user,e=S.emails[m.id];
+ return `${subHead('Account and sign-in')}
+ <section class="card stack"><div class="row">${sIc('phone')}<div class="grow" style="flex:1;min-width:0"><b>Mobile number</b><div class="sub">${esc(m.phone)}</div></div><span class="chip ok">Verified</span></div>
+  <button class="btn ghost sm" data-act="numStart">Change mobile number</button>
+  <p class="sub" style="margin:0">You sign in with this number. Changing it needs your PIN and a code sent to the new number.</p></section>
+ <section class="card stack"><div class="row">${sIc('mail')}<div class="grow" style="flex:1;min-width:0"><b>Recovery email</b><div class="sub trunc">${e?esc(e):'Not added'}</div></div>${e?'<span class="chip ok">Verified</span>':'<span class="chip warn">Recommended</span>'}</div>
+  ${e?`<div class="two"><button class="btn ghost sm" data-act="mailStart">Change</button><button class="btn ghost sm" data-act="mailDel">Remove</button></div>`:`<button class="btn sm" data-act="mailStart">Add recovery email</button>`}
+  <p class="sub" style="margin:0">${e?'If your phone or SIM is lost, choose Email when asked where to send your code. Family admins are told when you sign in this way.':'Without one, a lost SIM means a replacement SIM from your operator or help from a family admin.'}</p></section>
+ <section class="card stack"><div class="row">${sIc('lock')}<div class="grow" style="flex:1"><b>PIN</b><div class="sub">4 digits, set by you</div></div></div>
+  <button class="btn ghost sm" data-act="pinStart">Change PIN</button>
+  <p class="sub" style="margin:0">Only you know your PIN. It stays on this phone as a one-way hash, and admins cannot see or reset it. Forgot it? Lock the app, tap Forgot PIN and verify with a code.</p></section>`;}
+
+function flowSheet(){const f=S.flow,H=t=>`<div class="row"><h2 class="grow">${t}</h2>${closeBtn}</div>`;
+ const form=(label,attrs,btn,hint)=>`${hint?`<p class="sub" style="margin:0">${hint}</p>`:''}<form id="flowForm" class="stack"><label class="f">${label}<input id="fv" ${attrs} required></label><p class="sub" id="fErr" role="alert" style="margin:0;color:var(--sos)" ${f.err?'':'hidden'}>${esc(f.err||'')}</p><button class="btn block" type="submit">${btn}</button></form>`;
+ const pw='type="password" inputmode="numeric" maxlength="4" autocomplete="off"';let h='';
+ if(f.kind==='num'){
+  if(f.step==='pin')h=H('Change mobile number')+form('Enter your PIN',pw,'Continue','First confirm it is you.');
+  if(f.step==='new')h=H('New mobile number')+form('New number','type="tel" inputmode="numeric" maxlength="12" placeholder="98000 10001" autocomplete="tel-national"','Send code','We text a code to the new number. Your profile and documents stay the same.');
+  if(f.step==='otp')h=H('Verify new number')+otpMarkup();}
+ if(f.kind==='mail'){
+  if(f.step==='new')h=H(S.emails[S.user.id]?'Change recovery email':'Add recovery email')+form('Email address','type="email" autocomplete="email" placeholder="name@example.com"','Send code','We email a code to confirm the address is yours.');
+  if(f.step==='otp')h=H('Verify email')+otpMarkup();}
+ if(f.kind==='pin'){
+  if(f.step==='cur')h=H('Change PIN')+form('Current PIN',pw,'Continue');
+  if(f.step==='new')h=H('New PIN')+form('New PIN',pw,'Continue','Choose 4 digits only you know.');
+  if(f.step==='conf')h=H('Confirm new PIN')+form('Enter the new PIN again',pw,'Save PIN');}
+ openSheet(h);setTimeout(()=>{const i=$('#fv')||$('#otpIn');if(i)i.focus();},60);}
+function flowSubmit(v){const f=S.flow,m=S.user;f.err='';v=v.trim();
+ if(f.kind==='num'){
+  if(f.step==='pin'){if(v!==S.pins[m.id])f.err='Wrong PIN.';else f.step='new';return flowSheet();}
+  if(f.step==='new'){const d=digits(v);
+   if(d.length<10)f.err='Enter a 10-digit mobile number.';else if(d===digits(m.phone))f.err='That is already your number.';else if(byPhone(d))f.err='This number belongs to another family member.';
+   if(f.err)return flowSheet();
+   sendOtp(fmtPh(d),()=>{m.phone=fmtPh(d);log(m.name+' changed their mobile number');S.flow=null;closeSheet();render();toast('Mobile number updated. Use it to sign in next time.');},flowSheet);f.step='otp';return flowSheet();}}
+ if(f.kind==='mail'&&f.step==='new'){
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){f.err='Enter a valid email address.';return flowSheet();}
+  sendOtp(v,()=>{S.emails[m.id]=v;log(m.name+' set a recovery email');S.flow=null;closeSheet();render();toast('Recovery email verified');},flowSheet);f.step='otp';return flowSheet();}
+ if(f.kind==='pin'){
+  if(f.step==='cur'){if(v!==S.pins[m.id])f.err='Wrong PIN.';else f.step='new';return flowSheet();}
+  if(f.step==='new'){if(!/^\d{4}$/.test(v))f.err='Use exactly 4 digits.';else if(weakPin(v))f.err='Too easy to guess. Pick another PIN.';else if(v===S.pins[m.id])f.err='That is your current PIN.';
+   if(f.err)return flowSheet();f.first=v;f.step='conf';return flowSheet();}
+  if(f.step==='conf'){if(v!==f.first){f.err='The PINs did not match. Try again.';f.step='new';return flowSheet();}
+   S.pins[m.id]=v;log(m.name+' changed their PIN');S.flow=null;closeSheet();toast('PIN changed');}}}
+function act3(a,d){switch(a){
+ case 'fillNum':{const i=$('#phIn');if(i){i.value=S.auth.idMode==='mail'?S.emails[d.id]:mem(d.id).phone.slice(4);i.focus();}return true;}
+ case 'idMode':if(d.scope==='portal'){S.portal.idMode=d.v;renderPortal();}else{S.auth.idMode=d.v;renderLock();}return true;
+ case 'authBack':{const a2=S.auth;OTP=null;S.pin='';S.auth=(a2.step==='newpin'||a2.step==='confirmpin'||a2.purpose==='reset')?{step:'pin',id:a2.id}:{step:'phone'};renderLock();return true;}
+ case 'forgotPin':S.auth={step:'method',id:S.auth.id,purpose:'reset'};renderLock();return true;
+ case 'otpOther':OTP=null;S.auth={step:'method',id:S.auth.id,purpose:S.auth.purpose};renderLock();return true;
+ case 'sendVia':{const a2=S.auth,id=a2.id,m=mem(id),reset=a2.purpose==='reset',mail=d.m==='mail';
+  const done=()=>{
+   if(reset){S.pin='';S.auth={step:'newpin',id};renderLock();return;}
+   if(mail){loginAs(id,'signed in with an email code');addMsg({f:id,t:'sys',text:m.name+' signed in using an email code'});toast('Family admins were told about this sign-in');return;}
+   if(S.pins[id])loginAs(id,'signed in with OTP');else{S.pin='';S.auth={step:'newpin',id};renderLock();}};
+  sendOtp(mail?maskMail(S.emails[id]):(reset?maskPh(m.phone):fmtPh(digits(m.phone))),done,renderLock);S.auth={step:mail?'mailotp':'otp',id,purpose:a2.purpose};renderLock();return true;}
+ case 'otpResend':{if(!OTP||Date.now()<OTP.resendAt)return true;const o=OTP;sendOtp(o.dest,o.onOk,o.rerender);o.rerender();toast('New code sent');return true;}
+ case 'numStart':S.flow={kind:'num',step:'pin'};flowSheet();return true;
+ case 'mailStart':S.flow={kind:'mail',step:'new'};flowSheet();return true;
+ case 'pinStart':S.flow={kind:'pin',step:'cur'};flowSheet();return true;
+ case 'mailDel':openSheet(`<div class="row"><h2 class="grow">Remove recovery email?</h2>${closeBtn}</div><p class="sub">If you lose your phone, you will need a family admin to help you sign in.</p><div class="two"><button class="btn ghost" data-act="closeSheet">Keep it</button><button class="btn danger" data-act="mailDelGo">Remove</button></div>`);return true;
+ case 'mailDelGo':delete S.emails[S.user.id];log(S.user.name+' removed their recovery email');closeSheet();render();toast('Recovery email removed');return true;
+ case 'acct':go('settings');S.sp='account';render();return true;
+}return false;}
+document.addEventListener('submit',e=>{const id=e.target.id;
+ if(id==='phoneForm'){const mail=S.auth.idMode==='mail';if(mail){const m=byEmail($('#phIn').value);if(!m)return authErr('This email is not linked to a family member. Try your mobile number.');S.auth={step:'method',id:m.id,purpose:'login'};act3('sendVia',{m:'mail'});return;}const d=digits($('#phIn').value);if(d.length<10)return authErr('Enter your 10-digit mobile number.');const m=byPhone(d);if(!m)return authErr('This number is not in a family circle. Ask a family admin to invite you.');
+  S.auth={step:'method',id:m.id,purpose:'login'};renderLock();}
+ if(id==='otpForm'&&OTP)otpVerify(e.target);
+ if(id==='flowForm'&&S.flow)flowSubmit(e.target.querySelector('#fv').value);
+});
+
+/* ---------- location sharing ---------- */
+const isSharing=()=>!S.off;
+const HRS=[[1,'1 hour'],[3,'3 hours'],[5,'5 hours'],[12,'12 hours']];
+const locLine=m=>m.id===S.user.id&&S.off?'Sharing off, hidden from family':m.place;
+function remain(){
+ if(!S.off)return '';
+ if(S.off.until==null){const m=Math.max(1,Math.round((Date.now()-S.off.since)/60000)),h=Math.floor(m/60);return 'Off until you turn it on. Hidden for '+(h?h+'h ':'')+(m%60)+'m so far';}
+ const ms=S.off.until-Date.now();if(ms<=0)return 'Resuming now';
+ const m=Math.ceil(ms/60000),h=Math.floor(m/60);return 'Back on automatically in '+(h?h+'h ':'')+(m%60)+'m';
+}
+function offBanner(){return `<section class="card" style="border-color:var(--warn);background:var(--warn-soft)"><div class="row"><span style="color:var(--warn)">${ic('pin',24)}</span><div class="grow"><b>Your location is hidden from family</b><div class="sub" id="offRem" style="color:var(--fg)">${esc(remain())}</div></div></div><div class="two" style="margin-top:12px"><button class="btn sm" data-act="shareOn">Turn on now</button><button class="btn ghost sm" data-act="tab" data-tab="map">Change</button></div></section>`;}
+const offBtns=()=>HRS.map(([h,l])=>`<button class="btn ghost sm" data-act="off" data-h="${h}">${l}</button>`).join('')+`<button class="btn ghost sm" style="grid-column:1/-1" data-act="off" data-h="0">Until I turn it on</button>`;
+function shareCard(){
+ const on=isSharing();
+ return `<section class="card"><div class="row"><div class="grow"><b>Share my live location</b><div class="sub">${on?esc(whoSees()):esc(remain())}</div></div><button class="toggle" role="switch" aria-checked="${on}" aria-label="Share my live location" data-act="shareTgl"></button></div>
+ ${on?`<div style="margin-top:14px"><b style="font-size:13px">Turn off sharing for</b><div class="two" style="margin-top:8px">${offBtns()}</div></div>`:`<div class="stack" style="margin-top:12px"><button class="btn sm" data-act="shareOn">Turn on now</button>${S.off.until?'<button class="link" style="justify-self:start" data-act="ffwd">Demo: skip ahead 1 hour</button>':''}<p class="sub" style="margin:0">We will keep reminding you on Home until sharing is back on.</p></div>`}</section>`;
+}
+function setOff(h){S.off={since:Date.now(),until:h?Date.now()+h*3600e3:null};log(`${S.user.name} turned off location sharing `+(h?`for ${h} hour${h>1?'s':''}`:'until switched on'));toast(h?`Location hidden for ${h} hour${h>1?'s':''}. It turns back on by itself.`:'Location hidden until you switch it on. We will remind you.');render();}
+function shareOn(){S.off=null;log(S.user.name+' turned location sharing back on');toast('Family can see your location again');render();}
+function checkResume(){if(S.user&&S.off&&S.off.until&&Date.now()>=S.off.until){S.off=null;log(S.user.name+'\'s location sharing resumed automatically');toast('Your location sharing is back on');if(S.tab==='home'||S.tab==='map')render();}}
+setInterval(()=>{checkResume();const e=$('#offRem');if(e&&S.off)e.textContent=remain();},15000);
+
+/* ---------- settings ---------- */
+Object.assign(P,{
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',chev:'<path d="M9 5l7 7-7 7"/>',
+ alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+ elder:'<circle cx="12" cy="5.5" r="2.3"/><path d="M12 9v6M7.5 12h9M9 21l3-6 3 6"/>'});
+$('#setBtn').innerHTML=ic('gear',18);
+
+const CFG=()=>S.user?S.sets[S.user.id]:null;
+const mkCfg=m=>({
+ vis:{blood:'everyone',phone:'everyone',about:'everyone'},
+ lock:{auto:5,revealPin:true,shots:true,wm:true},
+ loc:{mode:'all',ids:[],hideBat:false,lastKnown:true},
+ sos:{hold:3,shake:true,cd:true,who:'all',ids:[],siren:true,ext:[{n:'Dr. Mehta',p:'98000 20001',r:'Family doctor'},{n:'Mr. Verma',p:'98000 30001',r:'Neighbour'}]},
+ notif:{loc:true,exp:true,chat:true,expDays:60,quiet:false},
+ elder:{on:m.id==='da',size:'l',simple:true,tap:true}});
+S.sets=Object.fromEntries(M.map(m=>[m.id,mkCfg(m)]));
+S.dev={lockMed:true};S.last='vi';S.sp=null;
+const ABOUT={vi:'Available',an:'At home, call anytime',su:'At the market',ri:'At school',da:'Please call, I may not see messages'};
+M.forEach(m=>m.about=ABOUT[m.id]);
+const root=p=>p.startsWith('dev.')?S.dev:CFG();
+const keys=p=>p.replace(/^dev\./,'').split('.');
+const getP=p=>keys(p).reduce((o,k)=>o[k],root(p));
+const setP=(p,v)=>{const ks=keys(p),o=ks.slice(0,-1).reduce((x,k)=>x[k],root(p));o[ks[ks.length-1]]=v;};
+const vis=(m,f)=>{if(!S.user||m.id===S.user.id||S.alarm)return true;const v=S.sets[m.id].vis[f];return v==='everyone'||(v==='adults'&&S.user.role!=='member');};
+const bd=m=>vis(m,'blood')?m.blood:'Hidden';
+const ph=m=>vis(m,'phone')?m.phone:'Hidden';
+const ab=m=>vis(m,'about')?(m.about||''):'';
+const sosTapMode=()=>{const c=CFG();return !!(c&&c.elder.on&&c.elder.tap);};
+const sosTargets=u=>{const c=S.sets[u.id].sos,o=M.filter(m=>m.id!==u.id),ch=o.filter(m=>c.ids.includes(m.id));return c.who==='chosen'&&ch.length?ch:o;};
+const whoSees=()=>{const c=CFG().loc;if(c.mode==='all')return 'Family can see where you are';const n=c.ids.map(i=>mem(i).name);return n.length?'Visible to '+n.join(', '):'Nobody can see you right now';};
+
+const chev=ic('chev',18);
+const sIc=n=>`<span class="set-ic">${ic(n,18)}</span>`;
+const navRow=(icon,t,sub,sp)=>`<button class="set-row" data-act="sp" data-sp="${sp}">${sIc(icon)}<span class="grow" style="flex:1;min-width:0"><b>${t}</b>${sub?`<span class="sub trunc" style="display:block">${sub}</span>`:''}</span><span style="color:var(--muted)">${chev}</span></button>`;
+const tg=(t,sub,p,locked)=>`<div class="set-row"><div class="grow" style="flex:1;min-width:0"><b>${t}</b>${sub?`<div class="sub">${sub}</div>`:''}</div><button class="toggle" role="switch" aria-checked="${!!getP(p)}" aria-label="${t}" ${locked?'disabled':''} data-act="tg" data-p="${p}"></button></div>`;
+const sg=(p,opts)=>`<div class="seg" style="grid-template-columns:repeat(${opts.length},1fr)">${opts.map(([v,l])=>`<button data-act="sg" data-p="${p}" data-v="${v}" aria-pressed="${getP(p)==v}">${l}</button>`).join('')}</div>`;
+const fld=(t,c)=>`<div class="stack" style="gap:8px"><b style="font-size:14px">${t}</b>${c}</div>`;
+const picker=(p,hint)=>{const arr=getP(p);return `<div class="pickers" style="flex-wrap:wrap">${M.filter(x=>x.id!==S.user.id).map(x=>`<button data-act="idt" data-p="${p}" data-id="${x.id}" aria-pressed="${arr.includes(x.id)}">${av(x,'sm')}${esc(x.name)}</button>`).join('')}</div>${arr.length?'':`<p class="sub" style="margin:0;color:var(--warn)">${hint}</p>`}`;};
+const subHead=t=>`<div class="row"><button class="icon-btn" data-act="sp" data-sp="" aria-label="Back to Settings">${ic('back',18)}</button><h2 style="font-size:20px">${t}</h2></div>`;
+
+function vSettings(){
+ const u=S.user,c=CFG();
+ switch(S.sp){case 'profile':return pProfile();case 'privacy':return pPrivacy();case 'sos':return pSos();case 'notif':return pNotif();case 'elder':return pElder();case 'account':return pAccount();case 'devices':return pDevices();}
+ return `<h2 style="font-size:22px">Settings</h2>
+ <button class="card row" style="width:100%;text-align:left" data-act="sp" data-sp="profile">${av(u)}<span class="grow" style="flex:1;min-width:0"><b style="font-size:17px">${esc(u.name)}</b><span class="sub trunc" style="display:block">${esc(u.about||'')}</span><span class="sub">${esc(u.phone)}</span></span><span style="color:var(--muted)">${chev}</span></button>
+ <section class="card"><div class="list">
+  ${navRow('phone','Account and sign-in',esc(u.phone)+' · '+(S.emails[u.id]?'Recovery email added':'No recovery email'),'account')}
+  ${navRow('pin','My devices',S.devs[u.id].length+' signed in · find, lock or erase a lost phone','devices')}
+  ${navRow('lock','Privacy and security','App lock, who sees my details, location','privacy')}
+  ${navRow('alert','SOS and emergency','Hold time, shake, who gets alarmed','sos')}
+  ${navRow('bell','Notifications','Place alerts, renewals, quiet hours','notif')}
+  ${navRow('elder','Elder mode',c.elder.on?'On, '+(c.elder.size==='xl'?'extra large text':'large text'):'Off','elder')}
+ </div></section>
+ <section class="card"><div class="list">
+  <button class="set-row" data-act="audit">${sIc('eye')}<span class="grow" style="flex:1"><b>Access log</b></span><span style="color:var(--muted)">${chev}</span></button>
+  <button class="set-row" data-act="simIn">${sIc('alert')}<span class="grow" style="flex:1;min-width:0"><b>Emergency drill</b><span class="sub trunc" style="display:block">Practise with a pretend SOS from Riya</span></span><span style="color:var(--muted)">${chev}</span></button>
+  <button class="set-row" data-act="lock">${sIc('lock')}<span class="grow" style="flex:1"><b>Lock app now</b></span></button>
+ </div></section>
+ <p class="sub" style="text-align:center">Parivaar prototype · sample data only</p>`;
+}
+const SW=[200,335,28,262,150,95,0];
+const BG=['A+','A-','B+','B-','AB+','AB-','O+','O-'];
+function pProfile(){const m=S.user;
+ return `${subHead('Profile')}
+ <section class="card stack"><div class="row" style="justify-content:center"><span class="av" id="pAv" style="background:${col(m)};width:76px;height:76px;font-size:30px">${esc(m.name[0])}</span></div>
+  <div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap" role="group" aria-label="Avatar colour">${SW.map(h=>`<button class="sw" data-act="hue" data-h="${h}" aria-label="Colour ${h}" aria-pressed="${m.h===h}" style="background:hsl(${h} 52% 36%)"></button>`).join('')}</div>
+  <label class="f">Name<input data-mf="name" value="${esc(m.name)}"></label>
+  <label class="f">About<input data-mf="about" value="${esc(m.about||'')}" maxlength="60"></label>
+  <label class="f">Phone<input data-mf="phone" type="tel" value="${esc(m.phone)}"></label></section>
+ <section class="card stack"><h3 style="margin:0">Medical ID</h3>
+  <label class="f">Blood group<select data-mf="blood">${BG.map(b=>`<option ${m.blood===b?'selected':''}>${b}</option>`).join('')}</select></label>
+  <label class="f">Allergies<input data-mf="allergies" value="${esc(m.allergies)}"></label>
+  <label class="f">Conditions<input data-mf="cond" value="${esc(m.cond)}"></label>
+  <label class="f">Medicines<input data-mf="meds" value="${esc(m.meds)}"></label>
+  <label class="f">Family doctor<input data-mf="doctor" value="${esc(m.doctor)}"></label>
+  <p class="sub" style="margin:0">Changes save as you go.</p></section>`;}
+function pPrivacy(){const c=CFG(),V=[['everyone','Everyone'],['adults','Adults'],['nobody','Only me']];
+ return `${subHead('Privacy and security')}
+ <section class="card"><h3>App lock</h3><div class="stack">${fld('Lock automatically after',sg('lock.auto',[[1,'1 min'],[5,'5 min'],[15,'15 min'],[0,'Never']]))}<button class="btn ghost sm" data-act="lock">${ic('lock',16)}Lock now</button></div></section>
+ <section class="card"><h3>Who can see my details</h3><div class="stack">${fld('Blood group',sg('vis.blood',V))}${fld('Phone number',sg('vis.phone',V))}${fld('About line',sg('vis.about',V))}<p class="sub" style="margin:0">During an SOS, family members always see your medical ID and location.</p></div></section>
+ <section class="card"><h3>Location privacy</h3><div class="stack">${fld('Who can see my live location',sg('loc.mode',[['all','Whole family'],['chosen','Chosen people']]))}${c.loc.mode==='chosen'?picker('loc.ids','Pick at least one person, or nobody will see you.'):''}${tg('Hide my battery level','Family will not see how much charge is left','loc.hideBat')}<p class="sub" style="margin:0">To switch sharing off for 1 to 12 hours, use the Map tab.</p></div></section>
+ <section class="card"><h3>Documents</h3><div class="list">${tg('Ask for PIN to reveal numbers','Aadhaar, PAN and policy numbers stay masked until you enter your PIN','lock.revealPin')}${tg('Block screenshots in the Vault','Applies in the mobile app','lock.shots')}${tg('Watermark documents','Your name and the date appear across every copy you open or download','lock.wm')}</div></section>
+ <section class="card"><h3>This phone</h3>${tg('Medical ID on lock screen','Anyone can see blood group and emergency contacts without unlocking. Helps a stranger or paramedic.','dev.lockMed')}</section>`;}
+function pSos(){const c=CFG().sos;
+ return `${subHead('SOS and emergency')}
+ <section class="card"><h3>Sending an SOS</h3><div class="stack">${fld('Hold the button for',sg('sos.hold',[[3,'3 seconds'],[5,'5 seconds']]))}${tg('Shake phone 5 times','Sends an SOS even when the screen is locked','sos.shake')}${tg('5-second countdown','Gives you time to cancel an accidental SOS','sos.cd')}<div class="two"><button class="btn ghost sm" data-act="shake">Try shake</button><button class="btn ghost sm" data-act="testSiren">Test siren</button></div></div></section>
+ <section class="card"><h3>Who gets alarmed</h3><div class="stack">${sg('sos.who',[['all','All members'],['chosen','Chosen people']])}${c.who==='chosen'?picker('sos.ids','If nobody is chosen, the whole family is alarmed.'):''}${tg('Ring even on silent','Full-volume siren that overrides silent and Do not disturb','sos.siren')}</div></section>
+ <section class="card"><div class="sec-h" style="margin-bottom:10px"><h3 style="margin:0">Contacts outside the family</h3><button class="link" data-act="extAdd">Add</button></div>
+  <div class="list">${c.ext.length?c.ext.map((x,i)=>`<div class="row"><div class="grow"><b>${esc(x.n)}</b><div class="sub">${esc(x.r)} · ${esc(x.p)}</div></div><button class="icon-btn" data-act="extDel" data-i="${i}" aria-label="Remove ${esc(x.n)}">${ic('x',16)}</button></div>`).join(''):'<p class="sub" style="margin:0">None added.</p>'}</div>
+  <p class="sub" style="margin:10px 0 0">They get an SMS with your live location link when you send an SOS.</p></section>`;}
+function pNotif(){const c=CFG().notif;
+ return `${subHead('Notifications')}
+ <section class="card"><div class="list">
+  <div class="set-row"><div class="grow" style="flex:1;min-width:0"><b>SOS alarms</b><div class="sub">Cannot be turned off</div></div><span class="chip ok">Always on</span></div>
+  ${tg('Place alerts','Arrived at or left Home, School or Office','notif.loc')}
+  ${tg('Document renewals','Insurance, passport and other expiry dates','notif.exp')}
+  ${tg('Chat messages','New messages in the family group','notif.chat')}</div></section>
+ ${c.exp?`<section class="card stack"><b>Remind me before a renewal</b>${sg('notif.expDays',[[60,'60 days'],[30,'30 days'],[7,'7 days']])}</section>`:''}
+ <section class="card">${tg('Quiet hours','10 pm to 7 am. Only SOS alarms get through.','notif.quiet')}</section>
+ <section class="card"><h3>Try it</h3><div class="two"><button class="btn ghost sm" data-act="testNotif" data-k="loc">Place alert</button><button class="btn ghost sm" data-act="testNotif" data-k="exp">Renewal alert</button></div></section>`;}
+function pElder(){const c=CFG().elder;
+ return `${subHead('Elder mode')}
+ <section class="card">${tg('Elder mode','Bigger text and buttons, plus a simple home screen','elder.on')}</section>
+ ${c.on?`<section class="card stack"><b>Text size</b>${sg('elder.size',[['l','Large'],['xl','Extra large']])}${tg('Simple home screen','Big buttons to send SOS, call family and open the medical ID','elder.simple')}${tg('One-tap SOS','Tap once instead of holding. A 5-second countdown lets you cancel.','elder.tap')}</section>`:'<p class="sub">Turn this on for Dadi or anyone who finds small buttons hard. Each person has their own setting, so log in as Dadi to see it already on.</p>'}`;}
+function vHomeElder(){const u=S.user;
+ return `<section class="hero"><h1>Namaste, ${esc(u.name)}</h1><p>Tap a big button.</p></section>
+ <button class="btn danger block big" data-act="sosTap">SOS, I need help</button>
+ ${S.off?offBanner():''}
+ <div class="sec-h"><h2>Call family</h2></div>
+ ${M.filter(m=>m.id!==u.id).map(m=>`<button class="card row bigrow" data-act="call" data-id="${m.id}">${av(m)}<span class="grow" style="flex:1;min-width:0"><b>${esc(m.name)}</b></span><span class="chip ok">Call</span></button>`).join('')}
+ <div class="two"><button class="btn ghost" data-act="medId" data-id="${u.id}">My medical ID</button><button class="btn ghost" data-act="tab" data-tab="vault">Documents</button><button class="btn ghost" data-act="tab" data-tab="map">Where is everyone</button><button class="btn ghost" data-act="tab" data-tab="chat">Chat</button></div>`;}
+const docPreview=d=>{const c=CFG().lock,dt=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+ return `<div><div class="wm" ${c.wm?`data-wm="${esc(S.user.name)} · ${dt}"`:''} role="img" aria-label="Document preview"><div class="sub" style="text-align:center">${ic('file',28)}<br>Scan of ${esc(d.name)}</div></div>${c.shots?`<div class="sub" style="margin-top:6px">Screenshots are blocked in the mobile app</div>`:''}</div>`;};
+function pinGate(id){openSheet(`<div class="row"><h2 class="grow">Enter your PIN</h2>${closeBtn}</div><p class="sub">Your PIN is needed to show the full number. This is logged.</p><form id="pinForm" data-id="${id}" class="stack"><label class="f">PIN<input id="pg" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required></label><p class="sub" id="pgErr" style="margin:0;color:var(--sos)" hidden>Wrong PIN. Try again.</p><button class="btn block" type="submit">Show number</button></form>`);setTimeout(()=>{const i=$('#pg');if(i)i.focus();},60);}
+function extSheet(){openSheet(`<div class="row"><h2 class="grow">Add outside contact</h2>${closeBtn}</div><form id="extForm" class="stack"><label class="f">Name<input id="xn" required></label><label class="f">Relation<input id="xr" placeholder="Neighbour, relative, doctor"></label><label class="f">Phone<input id="xp" type="tel" required></label><button class="btn block" type="submit">Add contact</button></form>`);}
+let cdI=null;
+function countdown(){let n=5;const draw=()=>openSheet(`<div style="text-align:center"><h2>Sending SOS in</h2><div class="cd-n" aria-live="assertive">${n}</div><p class="sub">Your family will be alarmed and get your live location.</p></div><div class="two"><button class="btn ghost" data-act="cdCancel">Cancel</button><button class="btn danger" data-act="cdNow">Send now</button></div>`);
+ if(cdI)clearInterval(cdI);draw();cdI=setInterval(()=>{n--;if(n<=0){closeSheet();startSOS();}else draw();},1000);}
+function notify(t){toast('Notification: '+t);}
+function act2(a,d){switch(a){
+ case 'sp':S.sp=d.sp||null;render();$('#view').scrollTop=0;return true;
+ case 'tg':setP(d.p,!getP(d.p));render();return true;
+ case 'sg':setP(d.p,isNaN(d.v)?d.v:+d.v);render();return true;
+ case 'idt':{const arr=getP(d.p),i=arr.indexOf(d.id);if(i<0)arr.push(d.id);else arr.splice(i,1);render();return true;}
+ case 'hue':S.user.h=+d.h;render();return true;
+ case 'extAdd':extSheet();return true;
+ case 'extDel':CFG().sos.ext.splice(+d.i,1);render();return true;
+ case 'shake':if(!CFG().sos.shake){toast('Shake to send is turned off');return true;}toast('Shake detected');countdown();return true;
+ case 'testSiren':siren(true);setTimeout(()=>siren(false),1200);toast('Playing test siren');return true;
+ case 'testNotif':{const k=d.k,c=CFG().notif;if(!c[k]){toast('This alert is turned off');return true;}if(c.quiet){toast('Held until 7 am because quiet hours are on');return true;}
+  if(k==='loc')notify('Riya reached School');else{const x=S.docs.filter(z=>z.expiry&&daysLeft(z.expiry)>=0).sort((p,q)=>daysLeft(p.expiry)-daysLeft(q.expiry))[0];notify(x.name+' renews in '+daysLeft(x.expiry)+' days');}return true;}
+ case 'sosTap':countdown();return true;
+ case 'cdCancel':closeSheet();toast('SOS cancelled');return true;
+ case 'cdNow':closeSheet();startSOS();return true;
+ case 'lockMed':{const m=mem(S.last),o=M.filter(x=>x.id!==m.id).slice(0,2);
+  openSheet(`<div class="row"><h2 class="grow">Emergency info</h2>${closeBtn}</div><div class="row"><div class="bigblood">${m.blood}</div><div class="grow"><b style="font-size:17px">${esc(m.name)}</b><div class="sub">Blood group ${m.blood}</div></div></div><dl class="kv" style="margin:0"><dt>Allergies</dt><dd>${esc(m.allergies)}</dd><dt>Conditions</dt><dd>${esc(m.cond)}</dd><dt>Medicines</dt><dd>${esc(m.meds)}</dd><dt>Call</dt><dd>${o.map(x=>esc(x.name)+', '+esc(x.phone)).join('<br>')}</dd></dl><a class="btn danger block" href="tel:108" style="text-decoration:none">Call ambulance 108</a><p class="sub">Shown without unlocking. The phone owner can turn this off in Settings.</p>`);return true;}
+}return false;}
+document.addEventListener('change',e=>{const f=e.target.dataset&&e.target.dataset.mf;if(!f||!S.user)return;let v=e.target.value.trim();
+ if(f==='name'&&!v){e.target.value=S.user.name;return;}
+ S.user[f]=v;if(f==='name'){const a=$('#pAv');if(a)a.textContent=v[0].toUpperCase();}toast('Saved');});
+document.addEventListener('submit',e=>{
+ if(e.target.id==='pinForm'){const v=$('#pg').value;if(v===S.pins[S.user.id]){S.pinOk=+e.target.dataset.id;act('reveal',{id:e.target.dataset.id});}else{$('#pgErr').hidden=false;$('#pg').value='';}}
+ if(e.target.id==='extForm'){CFG().sos.ext.push({n:$('#xn').value.trim(),r:$('#xr').value.trim()||'Contact',p:$('#xp').value.trim()});closeSheet();render();toast('Contact added');}
+});
+let lastAct=Date.now();
+['pointerdown','keydown','scroll'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now();},true));
+setInterval(()=>{const c=CFG();if(!c||S.alarm||!c.lock.auto)return;if(Date.now()-lastAct>c.lock.auto*60000){act('lock',{});toast('Locked after inactivity');}},5000);
+
+/* ---------- lost phone and web portal ---------- */
+Object.assign(P,{tablet:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M11 18h2"/>'});
+S.devs={};S.cur={};S.lf=null;S.portal=null;
+const DV=(id,uid,name,kind,os,place,last,bat)=>({id,uid,name,kind,os,place,last,bat,state:'ok',online:true,opts:null});
+[['vi',[DV('v1','vi','Pixel 8','phone','Android 15','Office','Active now',78),DV('v2','vi','Home tablet','tablet','Android 14','Home','1 hour ago',100)]],
+ ['an',[DV('a1','an','Galaxy A54','phone','Android 14','Home','Active now',54),DV('a2','an','Kitchen tablet','tablet','Android 13','Home','Active now',100)]],
+ ['su',[DV('s1','su','Redmi Note 12','phone','Android 14','Market','Active now',91),DV('s2','su','Old Redmi 9','phone','Android 11','Home','3 days ago',12)]],
+ ['ri',[DV('r1','ri','iPhone 13','phone','iOS 18','School','Active now',33)]],
+ ['da',[DV('d1','da','Galaxy M14','phone','Android 14','Home','Active now',62)]]].forEach(([k,v])=>{S.devs[k]=v;S.cur[k]=v[0].id;});
+
+const miniMap=(place,lk)=>{
+ if(!lk)return `<div class="sub" style="padding:12px;border:1px dashed var(--line);border-radius:12px">No location was saved. Turn on "Save last known location" so you can see where a phone was.</div>`;
+ const p=PLACES.find(x=>x[0]===place)||['',180,145];
+ return `<div class="mapbox" style="height:150px"><svg viewBox="0 0 360 290" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%" role="img" aria-label="Last known location: ${esc(place)}"><rect class="m-bg" width="360" height="290"/><rect class="m-block" x="10" y="10" width="80" height="55" rx="6"/><rect class="m-block" x="110" y="110" width="60" height="50" rx="6"/><rect class="m-block" x="200" y="190" width="70" height="60" rx="6"/><rect class="m-block" x="10" y="190" width="70" height="50" rx="6"/><rect class="m-park" x="150" y="14" width="90" height="62" rx="10"/><path class="m-water" d="M-10 150 C70 125 140 185 230 148 S340 118 380 134 L380 160 C340 146 262 176 230 174 S70 166 -10 180Z"/><g class="m-road" stroke-width="9"><path d="M0 100H360"/><path d="M180 0V290"/><path d="M100 0V100"/><path d="M270 100V290"/><path d="M0 262H360"/></g><g transform="translate(${p[1]} ${p[2]})"><circle r="26" fill="var(--sos)" opacity=".18"/><circle r="9" fill="var(--sos)" stroke="#fff" stroke-width="3"/></g></svg></div>`;};
+function lostTimeline(d){const o=d.opts,on=d.online,lk=S.sets[d.uid].loc.lastKnown;
+ const w=on?'<span class="chip ok">Done</span>':'<span class="chip warn">Waiting for phone</span>';
+ const rows=[['Signed out of Parivaar','<span class="chip ok">Done</span>'],['Last known location',lk?'<span class="chip ok">Saved</span>':'<span class="chip mute">Not saved</span>']];
+ if(o.msg)rows.push(['Message on lock screen',w]);if(o.ring)rows.push(['Ring the phone',w]);if(o.wipe)rows.push(['Erase Parivaar data',w]);
+ return `<div class="tl">${rows.map(r=>`<div><span style="flex:1;min-width:0">${r[0]}</span>${r[1]}</div>`).join('')}</div>${o.msg?`<div class="sub">Message on the phone: "${esc(o.msg)}"</div>`:''}${on?'':'<p class="sub" style="margin:0">Access is already cut off. The rest happens when the phone next connects to the internet.</p>'}`;}
+function devCard(d,via){const uid=d.uid,cur=via==='app'&&S.cur[uid]===d.id,lk=S.sets[uid].loc.lastKnown,A=`data-uid="${uid}" data-id="${d.id}" data-via="${via}"`;
+ const chip={ok:cur?'<span class="chip ok">This device</span>':'<span class="chip mute">Signed in</span>',lost:'<span class="chip warn">Lost mode</span>',wiped:'<span class="chip blood">Data erased</span>'}[d.state];
+ let h=`<section class="card stack"><div class="row">${sIc(d.kind==='tablet'?'tablet':'phone')}<div class="grow" style="flex:1;min-width:0"><b>${esc(d.name)}</b><div class="sub trunc">${esc(d.os)} · Battery ${d.bat}%</div></div>${chip}</div>
+ <div class="sub">Last seen: ${lk?esc(d.place)+', '+esc(d.last):esc(d.last)+', location not saved'}</div>`;
+ if(d.state==='ok'){
+  h+=cur?'<p class="sub" style="margin:0">You are using this device now.</p>':`<button class="btn danger sm" data-act="lostStart" ${A}>Lost or stolen?</button><div class="two"><button class="btn ghost sm" data-act="devSignOut" ${A}>Sign out</button>${via==='app'?`<button class="btn ghost sm" data-act="useDev" ${A}>Demo: use this device</button>`:'<span></span>'}</div>`;
+ }else{
+  h+=miniMap(d.place,lk)+lostTimeline(d)+`<div class="two">${!d.online?`<button class="btn sm" data-act="connect" ${A}>Demo: phone connects</button>`:(via==='app'?`<button class="btn ghost sm" data-act="useDev" ${A}>Demo: view that phone</button>`:'<span></span>')}<button class="btn ghost sm" data-act="found" ${A}>I found it</button></div>`;
+ }
+ return h+'</section>';}
+function pDevices(){const u=S.user;
+ return `${subHead('My devices')}
+ <section class="card stack"><div class="row">${sIc('shield')}<div class="grow" style="flex:1;min-width:0"><b>Lost your phone?</b><div class="sub">Use any other device, or the web portal on a computer. Sign in with your mobile number and lock or erase the lost phone.</div></div></div><button class="btn ghost sm" data-act="portalOpen">Open the web portal (demo)</button></section>
+ ${S.devs[u.id].map(d=>devCard(d,'app')).join('')}
+ <section class="card">${tg('Save last known location','Saved when the battery is very low or the phone goes offline, so you can see where it was','loc.lastKnown')}</section>
+ <section class="card stack"><h3 style="margin:0">How a lost phone is protected</h3>
+  <p class="sub" style="margin:0">Documents are stored encrypted on our servers. The phone keeps only a locked cache.</p>
+  <p class="sub" style="margin:0">Marking a phone lost signs it out straight away, so nothing more can be downloaded.</p>
+  <p class="sub" style="margin:0">The app erases its local data the next time the phone connects. After 10 wrong PINs, or 30 days without connecting, it erases itself.</p>
+  <p class="sub" style="margin:0">Only you can locate or erase your devices. Family admins cannot.</p>
+  <p class="sub" style="margin:0">To erase the whole phone, use Apple Find My or Google Find Hub. Also block the SIM with your operator and report the phone on the government's Sanchar Saathi portal.</p></section>`;}
+const tgF=(k,t,sub,on)=>`<div class="set-row"><div class="grow" style="flex:1;min-width:0"><b>${t}</b><div class="sub">${sub}</div></div><button type="button" class="toggle" role="switch" aria-checked="${on}" aria-label="${t}" data-act="lfTg" data-k="${k}"></button></div>`;
+function lostSheet(){const f=S.lf,dv=S.devs[f.uid].find(x=>x.id===f.id),H=t=>`<div class="row"><h2 class="grow">${t}</h2>${closeBtn}</div>`;let h='';
+ if(f.step==='pin')h=H('Confirm it is you')+`<p class="sub" style="margin:0">Enter your PIN before marking ${esc(dv.name)} as lost.</p><form id="lostPin" class="stack"><label class="f">PIN<input id="lpin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required></label><p class="sub" role="alert" style="margin:0;color:var(--sos)" ${f.err?'':'hidden'}>${esc(f.err)}</p><button class="btn block" type="submit">Continue</button></form>`;
+ else h=H('Mark '+esc(dv.name)+' as lost')+`<p class="sub" style="margin:0">${f.via==='portal'?'You signed in with a code, so no PIN is needed. ':''}The phone is signed out the moment you confirm. Nobody can open your family circle on it.</p>
+ <form id="lostForm" class="stack"><label class="f">Message to show on the phone<input id="lmsg" value="${esc(f.msg)}" maxlength="90"></label>
+ ${tgF('ring','Ring the phone','Plays a siren when it next connects',f.ring)}${tgF('wipe','Erase Parivaar data','Deletes the cached documents and keys. You can sign in again if you find it.',f.wipe)}
+ <button class="btn danger block" type="submit">Mark as lost</button></form>`;
+ openSheet(h);setTimeout(()=>{const i=$('#lpin')||$('#lmsg');if(i)i.focus();},60);}
+function showLost(dv){const el=$('#lost'),o=dv.opts||{},m=mem(dv.uid);el.hidden=false;
+ el.innerHTML=`<span class="set-ic" style="width:64px;height:64px;border-radius:20px">${ic('lock',32)}</span><h1>This phone was marked lost</h1>${o.msg?`<p style="max-width:30ch;margin:0">${esc(o.msg)}</p>`:''}<p style="margin:0;opacity:.8;max-width:30ch">${dv.state==='wiped'?'Parivaar data has been erased from this phone.':'Parivaar is locked on this phone.'}</p><a class="btn" href="tel:${esc(m.phone.replace(/\s/g,''))}" style="text-decoration:none">Call ${esc(m.name)}</a><button class="link" style="color:inherit" data-act="lostClose">Close demo</button>`;}
+function renderPortal(){const el=$('#portal'),p=S.portal;if(!p)return;
+ const bar=`<div class="pbar pad"><span class="set-ic" style="width:30px;height:30px">${ic('lock',14)}</span><span class="url">parivaar.example/devices</span><button class="btn ghost sm" data-act="portalClose">Close</button></div>`;let b='';
+ if(p.step==='phone'){const mode=p.idMode||'phone';b=`<h2 style="font-size:22px">Device manager</h2><p class="sub" style="margin:0">Lost your phone? Sign in with your ${mode==='mail'?'email':'mobile number'} to lock it or erase its Parivaar data. Only the owner can do this.</p>${idSeg('portal',mode)}<form id="pPhoneForm" class="stack">${idField(mode,'ppIn')}<p class="sub" id="ppErr" role="alert" style="margin:0;color:var(--sos)" hidden></p><button class="btn block" type="submit">Send code</button></form><div class="stack">${idChips(mode,'fillPNum')}</div>`;}
+ if(p.step==='method')b=`<h2 style="font-size:22px">Where should we send your code?</h2><p class="sub" style="margin:0">Lost your SIM? Choose email.</p>${methodButtons(p.uid,'pSendVia')}<button class="link" data-act="portalBack" style="justify-self:start">Back</button>`;
+ if(p.step==='otp')b=`<h2 style="font-size:22px">${p.mail?'Check your email':'Check your messages'}</h2><div class="stack">${otpMarkup()}<button class="link" data-act="pOther" style="justify-self:start">Did not get it? Try another way</button><button class="link" data-act="portalBack" style="justify-self:start">Back</button></div>`;
+ if(p.step==='list'){const m=mem(p.uid),L=S.devs[p.uid];b=`<div class="row">${av(m)}<div class="grow"><h2 style="font-size:20px">${esc(m.name)}'s devices</h2><div class="sub">Signed in with a one-time code</div></div></div>${L.length?L.map(d=>devCard(d,'portal')).join(''):'<p class="sub">No devices to show.</p>'}<button class="btn ghost block" data-act="portalClose">Sign out of the portal</button>`;}
+ el.innerHTML=bar+`<div class="pbody pad">${b}</div>`;}
+function refreshDev(){if(S.portal&&!$('#portal').hidden)renderPortal();if(S.user&&S.tab==='settings'&&S.sp==='devices')render();}
+function act4(a,d){const dv=d.uid&&S.devs[d.uid]?S.devs[d.uid].find(x=>x.id===d.id):null;switch(a){
+ case 'lostStart':{const m=mem(d.uid);S.lf={uid:d.uid,id:d.id,via:d.via,step:d.via==='app'?'pin':'opts',msg:`This phone is lost. Please call ${m.name} on ${m.phone}.`,ring:true,wipe:true,err:''};lostSheet();return true;}
+ case 'lfTg':{const i=$('#lmsg');if(i)S.lf.msg=i.value;S.lf[d.k]=!S.lf[d.k];lostSheet();return true;}
+ case 'useDev':{if(dv.state==='ok'){S.cur[d.uid]=dv.id;render();toast('Now using '+dv.name);}else if(!dv.online)toast('That phone is offline. It will lock and erase as soon as it connects.');else showLost(dv);return true;}
+ case 'devSignOut':{const arr=S.devs[d.uid];arr.splice(arr.indexOf(dv),1);log(mem(d.uid).name+' signed out '+dv.name);toast(dv.name+' signed out');refreshDev();return true;}
+ case 'found':{const was=dv.state;dv.state='ok';dv.online=true;dv.opts=null;log(mem(d.uid).name+' marked '+dv.name+' as found');toast(was==='wiped'?'Marked as found. Sign in on that phone again with your mobile OTP.':'Marked as found. That phone can sign in again.');refreshDev();return true;}
+ case 'connect':{dv.online=true;if(dv.opts.ring){siren(true);setTimeout(()=>siren(false),2500);}if(dv.opts.wipe)dv.state='wiped';log(dv.name+' connected and was locked'+(dv.opts.wipe?', data erased':''));toast(dv.name+' connected. '+(dv.opts.wipe?'Parivaar data erased.':'Phone locked.')+(dv.opts.ring?' Ringing now.':''));refreshDev();return true;}
+ case 'portalOpen':OTP=null;S.portal={step:'phone'};renderPortal();$('#portal').hidden=false;return true;
+ case 'portalClose':$('#portal').hidden=true;S.portal=null;OTP=null;return true;
+ case 'portalBack':OTP=null;S.portal={step:'phone'};renderPortal();return true;
+ case 'fillPNum':{const i=$('#ppIn');if(i){i.value=S.portal.idMode==='mail'?S.emails[d.id]:mem(d.id).phone.slice(4);i.focus();}return true;}
+ case 'lostClose':$('#lost').hidden=true;return true;
+ case 'pOther':OTP=null;S.portal={step:'method',uid:S.portal.uid};renderPortal();return true;
+ case 'pSendVia':{const uid=S.portal.uid,m=mem(uid),mail=d.m==='mail';
+  sendOtp(mail?maskMail(S.emails[uid]):maskPh(m.phone),()=>{S.portal={step:'list',uid};log(m.name+' signed in to the web portal'+(mail?' with an email code':''));renderPortal();},renderPortal);S.portal={step:'otp',uid,mail};renderPortal();return true;}
+}return false;}
+document.addEventListener('submit',e=>{const id=e.target.id;
+ if(id==='lostPin'){const f=S.lf;if(e.target.querySelector('#lpin').value!==S.pins[f.uid]){f.err='Wrong PIN.';return lostSheet();}f.err='';f.step='opts';lostSheet();}
+ if(id==='lostForm'){const f=S.lf,dv=S.devs[f.uid].find(x=>x.id===f.id),msg=e.target.querySelector('#lmsg').value.trim();dv.state='lost';dv.online=false;dv.opts={msg,ring:f.ring,wipe:f.wipe};log(mem(f.uid).name+' marked '+dv.name+' as lost'+(f.via==='portal'?' from the web portal':''));S.lf=null;closeSheet();refreshDev();toast('Lost mode is on. '+dv.name+' is signed out.');}
+ if(id==='pPhoneForm'){const raw=e.target.querySelector('#ppIn').value,er=e.target.querySelector('#ppErr'),bad=t=>{er.textContent=t;er.hidden=false;};
+  if(S.portal.idMode==='mail'){const m=byEmail(raw);if(!m)return bad('This email is not linked to a family member.');S.portal={step:'method',uid:m.id};act4('pSendVia',{m:'mail'});return;}
+  const d=digits(raw);
+  if(d.length<10)return bad('Enter your 10-digit mobile number.');const m=byPhone(d);if(!m)return bad('This number is not in a family circle.');
+  S.portal={step:'method',uid:m.id};renderPortal();}
+});
+
+/* ---------- members ---------- */
+const closeBtn=`<button class="icon-btn" data-act="closeSheet" aria-label="Close">${ic('x',18)}</button>`;
+function membersSheet(){
+ const u=S.user,isA=u.role==='admin',n=M.filter(m=>m.role==='admin').length;
+ const sorted=[...M].sort((a,b)=>(b.role==='admin')-(a.role==='admin'));
+ openSheet(`<div class="row"><div class="grow"><h2>Family members</h2><div class="sub">${M.length} members, ${n} admin${n>1?'s':''}</div></div>${closeBtn}</div>
+ <div class="list">${sorted.map(m=>`<button class="row" style="width:100%;text-align:left" data-act="mem" data-id="${m.id}">${av(m)}<span class="grow"><b>${esc(m.name)}${m.id===u.id?' (You)':''}</b><span class="sub trunc" style="display:block">${esc(ph(m))} · ${esc(bd(m))}</span></span>${m.role==='admin'?'<span class="chip">Family admin</span>':`<span class="sub">${esc(m.roleLabel)}</span>`}</button>`).join('')}</div>
+ ${isA?`<button class="btn ghost block" data-act="invite">${ic('plus',18)}Invite a member</button>`:'<p class="sub">Only admins can make someone an admin or invite new members.</p>'}`);
+}
+function memSheet(id){
+ const m=mem(id),u=S.user,isA=u.role==='admin',n=M.filter(x=>x.role==='admin').length;
+ openSheet(`<div class="row">${av(m)}<div class="grow"><h2>${esc(m.name)}${m.id===u.id?' (You)':''}</h2><div class="sub">${esc(m.roleLabel)} · Blood group ${esc(bd(m))}</div>${ab(m)?`<div class="sub">${esc(ab(m))}</div>`:''}</div>${closeBtn}</div>
+ <div class="stack">
+  ${isA&&m.role!=='admin'?`<button class="btn block" data-act="mkAdmin" data-id="${m.id}">Make family admin</button>`:''}
+  ${isA&&m.role==='admin'?(n>1?`<button class="btn danger block" data-act="rmAdmin" data-id="${m.id}">Dismiss as admin</button>`:'<p class="sub">This is the only admin. Make someone else admin before dismissing.</p>'):''}
+  ${!isA?'<p class="sub">Only admins can change roles.</p>':''}
+  <button class="btn ghost block" data-act="viewDocs" data-id="${m.id}">${ic('file',18)}View ${esc(m.name)}'s documents</button>
+  <button class="btn ghost block" data-act="medId" data-id="${m.id}">${ic('shield',18)}Medical ID</button>
+  <button class="btn ghost block" data-act="call" data-id="${m.id}">${ic('phone',18)}Call ${esc(m.name)}</button>
+  <button class="link" data-act="members" style="justify-self:start">All members</button>
+ </div>`);
+}
+
+/* ---------- actions ---------- */
+function act(a,d){if(act4(a,d)||act3(a,d)||act2(a,d))return;
+ switch(a){
+  case 'tab':go(d.tab);break;
+  case 'lock':endAlarm();closeSheet();S.user=null;S.pin='';S.auth={step:'pin',id:S.last};$('#lock').hidden=false;renderLock();break;
+  case 'key':key(d.k);break;
+  case 'del':S.pin=S.pin.slice(0,-1);renderLock();break;
+  case 'closeSheet':closeSheet();break;
+  case 'cat':S.cat=d.cat;render();break;
+  case 'person':S.person=d.id;render();break;
+  case 'viewDocs':S.person=d.id;S.cat='All';S.q='';closeSheet();go('vault');break;
+  case 'medId':S.sel=d.id;closeSheet();go('safety');break;
+  case 'members':membersSheet();break;
+  case 'mem':memSheet(d.id);break;
+  case 'mkAdmin':{const m=mem(d.id);m.prevRole=m.role;m.prevLabel=m.roleLabel;m.role='admin';m.roleLabel='Admin';log(`${S.user.name} made ${m.name} an admin`);addMsg({f:S.user.id,t:'sys',text:`${S.user.name} made ${m.name} an admin`});toast(m.name+' is now a family admin');membersSheet();render();break;}
+  case 'rmAdmin':{const m=mem(d.id);m.role=m.prevRole||'adult';m.roleLabel=m.prevLabel||'Adult';log(`${S.user.name} dismissed ${m.name} as admin`);addMsg({f:S.user.id,t:'sys',text:`${S.user.name} dismissed ${m.name} as admin`});toast(m.name+' is no longer an admin');membersSheet();render();break;}
+  case 'doc':docSheet(d.id);break;
+  case 'addDoc':addDocSheet();break;
+  case 'reveal':{const x=S.docs.find(z=>z.id==d.id);if(S.revealed===x.id){S.revealed=null;}else if(CFG().lock.revealPin&&S.pinOk!==x.id){pinGate(x.id);break;}else{S.pinOk=null;S.revealed=x.id;log(`${S.user.name} viewed ${x.name} number (${mem(x.holder).name})`);setTimeout(()=>{if(S.revealed===x.id){S.revealed=null;if(!$('#sheetBg').hidden)docSheet(x.id);}},8000);toast('Number visible for 8 seconds. This view is logged.');}docSheet(d.id);break;}
+  case 'acc':{const x=S.docs.find(z=>z.id==d.id);x.access=d.lv;log(`${S.user.name} set ${x.name} to ${ROLEACC[d.lv].toLowerCase()}`);docSheet(x.id);render();break;}
+  case 'req':closeSheet();toast('Request sent to '+mem(S.docs.find(z=>z.id==d.id).owner).name);break;
+  case 'dl':toast('Demo only. In the real app a watermarked copy downloads here.');break;
+  case 'shareDoc':closeSheet();addMsg({f:S.user.id,t:'doc',doc:+d.id});log(`${S.user.name} shared a document in chat`);go('chat');autoReply();break;
+  case 'sel':S.sel=d.id;render();break;
+  case 'call':toast('Calling '+mem(d.id).name+' on '+mem(d.id).phone);break;
+  case 'sosKey':openSheet(`<h2>Send SOS to the family?</h2><p class="sub">Every family phone will ring with a siren and receive your live location.</p><div class="two"><button class="btn ghost" data-act="closeSheet">Cancel</button><button class="btn danger" data-act="sosGo">Send SOS</button></div>`);break;
+  case 'sosGo':closeSheet();startSOS();break;
+  case 'simIn':simIn();break;
+  case 'mute':S.mute=!S.mute;siren(!S.mute);renderAlarm();break;
+  case 'safe':log(S.user.name+' cancelled the SOS: safe');addMsg({f:S.user.id,t:'sys',text:S.user.name+' is safe. Alarm cancelled.'});endAlarm();toast('Alarm cancelled. Family notified.');break;
+  case 'omw':S.alarm.resp='You told the family you are on your way.';addMsg({f:S.user.id,t:'text',text:'I am on my way to Riya.'});renderAlarm();siren(false);break;
+  case 'dismiss':endAlarm();break;
+  case 'seeMap':{const f=S.alarm?S.alarm.from:null;endAlarm();if(f)S.mapSel=f;go('map');break;}
+  case 'pinSel':S.mapSel=d.id;if(S.tab==='map'){$('#selCard').innerHTML=selCard(mem(d.id));}break;
+  case 'shareTgl':if(isSharing())openSheet(`<div class="row"><h2 class="grow">Turn off sharing for</h2>${closeBtn}</div><p class="sub">Family will not see where you are. An SOS always turns your location back on.</p><div class="stack">${offBtns()}</div>`);else shareOn();break;
+  case 'off':closeSheet();setOff(+d.h);break;
+  case 'shareOn':shareOn();break;
+  case 'ffwd':if(S.off&&S.off.until){S.off.until-=3600e3;checkResume();render();}break;
+  case 'qLoc':addMsg({f:S.user.id,t:'loc'});autoReply();break;
+  case 'qDoc':{const ok=S.docs.filter(x=>canView(x,S.user));openSheet(`<div class="row"><h2 class="grow">Send a document</h2><button class="icon-btn" data-act="closeSheet" aria-label="Close">${ic('x',18)}</button></div><div class="list">${ok.map(x=>`<button class="doc" data-act="shareDoc" data-id="${x.id}"><span class="ic">${ic('file')}</span><span style="flex:1;min-width:0"><b class="trunc" style="display:block">${esc(x.name)}</b><span class="sub">${esc(mem(x.holder).name)}</span></span></button>`).join('')}</div>`);break;}
+  case 'invite':openSheet(`<div class="row"><h2 class="grow">Invite a family member</h2><button class="icon-btn" data-act="closeSheet" aria-label="Close">${ic('x',18)}</button></div><p class="sub">Share this one-time code. The person joins only after an admin approves them, and the code expires in 24 hours.</p><div class="card" style="text-align:center"><div class="mono" style="font-size:26px">FAM-7Q4K-92XD</div></div><button class="btn block" data-act="closeSheet">Done</button>`);break;
+  case 'audit':openSheet(`<div class="row"><h2 class="grow">Access log</h2><button class="icon-btn" data-act="closeSheet" aria-label="Close">${ic('x',18)}</button></div><div class="list">${(S.audit.length?S.audit:[{t:'Nothing logged yet',time:''}]).map(x=>`<div class="row"><div class="grow">${esc(x.t)}</div><span class="sub">${x.time}</span></div>`).join('')}</div>`);break;
+ }
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a){act(a.dataset.act,a.dataset);return;}if(e.target.id==='sheetBg')closeSheet();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.pin')){e.preventDefault();act('pinSel',e.target.dataset);}});
+document.addEventListener('change',e=>{if(e.target.id==='who'){S.person=e.target.value;render();$('#who')&&$('#who').focus();}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('#docList').innerHTML=docList();}});
+document.addEventListener('submit',e=>{
+ e.preventDefault();
+ if(e.target.id==='chatForm'){const i=$('#ci'),t=i.value.trim();if(!t)return;addMsg({f:S.user.id,t:'text',text:t});i.value='';autoReply();}
+ if(e.target.id==='docForm'){const f=$('#df').files[0];S.docs.unshift({id:Date.now(),cat:$('#dc').value,name:$('#dn').value.trim(),holder:$('#dh').value,issuer:'Added by '+S.user.name,access:$('#da').value,owner:S.user.id,file:f?f.name:''});log(S.user.name+' added '+$('#dn').value.trim());closeSheet();S.cat='All';S.q='';render();toast('Saved to the vault');}
+});
+
+renderLock();
+</script>
+
+<!-- protect:start -->
+<script>
+(function(){
+  /* Light deterrent only: stops the right-click menu and common save / view-source shortcuts. */
+  function editable(t){return t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));}
+  function block(e){if(!editable(e.target)){e.preventDefault();e.stopPropagation();return false;}}
+  window.addEventListener('contextmenu',block,true);
+  document.addEventListener('contextmenu',block,true);
+  document.oncontextmenu=block;
+  try{var s=document.createElement('style');s.textContent='img{-webkit-touch-callout:none}';document.head.appendChild(s);}catch(x){}
+  document.addEventListener('dragstart',function(e){if(e.target&&e.target.tagName==='IMG')e.preventDefault();});
+  document.addEventListener('keydown',function(e){
+    var k=(e.key||'').toLowerCase(),m=e.ctrlKey||e.metaKey;
+    if(e.key==='F12'||(m&&(k==='s'||k==='u'))||(m&&e.shiftKey&&(k==='i'||k==='j'||k==='c'))||(e.metaKey&&e.altKey&&(k==='i'||k==='u'||k==='j')))e.preventDefault();
+  });
+})();
+</script>
+<!-- protect:end -->
+</body></html>
