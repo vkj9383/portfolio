@@ -168,6 +168,7 @@ section { padding-block: clamp(40px, 7vw, 88px); scroll-margin-top: 56px; }
 .feat { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .feat li { font-size: .78rem; color: var(--ink-2); border: 1px solid var(--line); border-radius: 3px; padding: 2px 8px; }
 .card .btn { margin-top: auto; align-self: flex-start; }
+.card div .btn { margin-top: 0; }
 .card .grow { flex: 1; display: flex; flex-direction: column; gap: 14px; }
 .desk-note { font-size: .8rem !important; color: var(--muted); display: flex; align-items: center; gap: 8px; }
 .desk-note::before { content: ""; flex: 0 0 auto; width: 14px; height: 10px; border: 1.5px solid currentColor; border-radius: 2px; box-shadow: 0 3px 0 -1.5px currentColor; margin-bottom: 3px; }
@@ -542,13 +543,18 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
           <a class="btn" href="sweet-match/index.html" target="_blank" rel="noopener">Play the game ↗</a>
         </article>
         <article class="card" data-cat="business">
-          <div class="card-top"><span class="mono">AI platform</span><span class="pill live">Live app</span></div>
+          <div class="card-top"><span class="mono">AI platform</span><span class="pill live">Live app + prototypes</span></div>
           <div class="grow">
             <h3>AI Affiliate Platform</h3>
-            <p>A platform for managing affiliate partners, referrals and commissions.</p>
-            <ul class="feat"><li>Partners</li><li>Referrals</li><li>Commissions</li></ul>
+            <p>A platform for managing affiliate partners, referrals and commissions. I reviewed the original My Account and Admin sections and simplified the user flow and page design with AI, shown here as two clickable prototypes beside the live app.</p>
+            <ul class="feat"><li>Partners</li><li>Referrals</li><li>Commissions</li><li>My Account</li><li>Admin panel</li><li>Role-based admin sign-in</li></ul>
+            <p class="desk-note">Desktop first. Best viewed on a laptop or larger screen.</p>
           </div>
-          <a class="btn" href="https://chat.linka.ai/" target="_blank" rel="noopener">Open live app ↗</a>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto">
+            <a class="btn" href="https://chat.linka.ai/" target="_blank" rel="noopener">Open live app ↗</a>
+            <a class="btn ghost" href="linka-account/index.html" target="_blank" rel="noopener">My Account prototype ↗</a>
+            <a class="btn ghost" href="linka-admin/index.html" target="_blank" rel="noopener">Admin panel prototype ↗</a>
+          </div>
         </article>
         <article class="card" data-cat="business">
           <div class="card-top"><span class="mono">Lovable</span><span class="pill">Prototype</span></div>
