@@ -14,7 +14,7 @@
 body{margin:0;background:var(--bg);color:var(--ink-2);font:400 16px/1.6 var(--fb)}
 .wrap{max-width:1040px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:36px}
-.top a{color:var(--accent);text-decoration:none;font-weight:500}.top a:hover{text-decoration:underline}
+.topr{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.top a{color:var(--accent);text-decoration:none;font-weight:500}.top a:hover{text-decoration:underline}
 button{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
 h1{font:700 clamp(28px,5vw,44px)/1.1 var(--fd);color:var(--ink);letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
 .lead{max-width:60ch;margin:0 0 32px}
@@ -36,7 +36,7 @@ h1{font:700 clamp(28px,5vw,44px)/1.1 var(--fd);color:var(--ink);letter-spacing:-
 </head>
 <body>
 <div class="wrap">
-<div class="top"><a href="../">&larr; Back to resume</a><button id="th" type="button">Theme</button></div>
+<div class="top"><a href="../">&larr; Back to resume</a><span class="topr"><a class="pdf" href="../Vishal_Kumar_Jaiswal_Resume.pdf" target="_blank" rel="noopener">Resume (PDF) &#8599;</a><button id="th" type="button">Theme</button></span></div>
 <h1>Full-flow prototypes</h1>
 <p class="lead">Clickable prototypes with sample data. Each one opens in a new tab. Best viewed on a laptop or larger screen.</p>
 <div class="grid">
