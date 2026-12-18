@@ -125,6 +125,24 @@ p { margin: 0; }
   .figures dl > div:nth-child(n+3) { border-top: 1px solid var(--line); }
 }
 
+/* Video */
+.video-sec { padding-block: clamp(32px, 6vw, 64px); border-bottom: 1px solid var(--line); }
+.video-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(20px, 4vw, 48px); align-items: center; }
+.video-sec h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 700; letter-spacing: -.015em; margin-top: 10px; }
+.video-sec p.sub { margin-top: 12px; max-width: 46ch; }
+.video-sec .yt-link { display: inline-block; margin-top: 14px; font-size: .9rem; }
+.vbox { position: relative; aspect-ratio: 16 / 9; width: 100%; background: #0E1A2B; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.vbox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vplay { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer; background: #0E1A2B center / cover no-repeat; display: grid; place-items: center; }
+.vplay::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,26,43,.05), rgba(14,26,43,.45)); }
+.vplay .pbtn { position: relative; z-index: 1; width: 72px; height: 72px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; transition: transform .15s ease; }
+.vplay:hover .pbtn { transform: scale(1.06); }
+.vplay .pbtn svg { width: 28px; height: 28px; fill: var(--accent-ink); margin-left: 4px; }
+.vplay .vcap { position: absolute; z-index: 1; left: 14px; bottom: 12px; color: #fff; font: 500 .8rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.vplay:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+@media (max-width: 760px) { .video-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .vplay .pbtn { transition: none; } }
+
 /* Sections */
 section { padding-block: clamp(40px, 7vw, 88px); scroll-margin-top: 56px; }
 .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: clamp(24px, 4vw, 40px); }
@@ -253,6 +271,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         <p class="roles mono">Generative AI · Agentic workflows · LLM · RAG</p>
         <div class="actions">
           <a class="btn" href="#projects">See projects</a>
+          <a class="btn ghost" href="#video">Watch my story</a>
           <a class="btn ghost" href="#contact">Contact</a>
         </div>
       </div>
@@ -274,6 +293,23 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       </dl>
     </div>
   </div>
+
+    <section class="video-sec" id="video" aria-labelledby="video-h">
+    <div class="wrap video-grid">
+      <div>
+        <p class="mono">Video</p>
+        <h2 id="video-h">My experience, in my own words</h2>
+        <p class="sub">A short video on the work behind this resume: the teams, products and delivery experience.</p>
+        <a class="yt-link" href="https://youtu.be/XFoMNNc_25I" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+      </div>
+      <div class="vbox" id="vbox">
+        <button class="vplay" id="vplay" type="button" aria-label="Play video: my experience" style="background-image:url('https://i.ytimg.com/vi/XFoMNNc_25I/hqdefault.jpg')">
+          <span class="pbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span>
+          <span class="vcap">Play video</span>
+        </button>
+      </div>
+    </div>
+  </section>
 
   <section id="experience">
     <div class="wrap">
@@ -768,6 +804,9 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 })();
 </script>
 
+<script>
+(function(){var b=document.getElementById('vplay');if(!b)return;b.addEventListener('click',function(){var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/XFoMNNc_25I?autoplay=1&rel=0';f.title='YouTube video player';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.setAttribute('allowfullscreen','');var box=document.getElementById('vbox');box.innerHTML='';box.appendChild(f);});})();
+</script>
 <!-- protect:start -->
 <script>
 (function(){
